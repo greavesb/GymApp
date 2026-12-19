@@ -1,0 +1,52 @@
+import Foundation
+@main struct Smoke {
+    @MainActor static func main() throws {
+        var calendar = Calendar(identifier:.iso8601)
+        calendar.timeZone = TimeZone(secondsFromGMT:0)!
+        let a = Date(timeIntervalSince1970: 1_797_532_800)
+        let b = calendar.date(byAdding:.weekOfYear,value:1,to:a)!
+        let anchors = Set(["db-bench","pull-up","dip","squat","bridge"])
+        for date in [a,b] {
+            let week = TrainingDay.allCases.flatMap { Programming.plan($0,on:date,calendar:calendar) }
+            precondition(anchors.isSubset(of: Set(week.map(\.id))))
+            precondition([Movement.squat,.bridge,.curl].allSatisfy { role in Programming.plan(.lower,on:date,calendar:calendar).contains { $0.movement == role } })
+        }
+        precondition(Programming.plan(.upper,on:a,calendar:calendar) != Programming.plan(.upper,on:b,calendar:calendar))
+        let lifter = UUID(), friend = UUID()
+        let exercise = Programming.exercises.first { $0.id == "db-bench" }!
+        let good = SetRecord(pounds:25,reps:12,effort:.appropriate)
+        let entry = Workout(lifter:lifter,day:.upper,started:a,finished:a.addingTimeInterval(2400),
+                            slots:[.init(exercise:exercise,sets:[good,good,good])])
+        let target = Programming.target(for:exercise,history:[entry],lifter:lifter)
+        precondition(target.pounds == 27.5 && target.reps == exercise.lowReps)
+        precondition(Programming.target(for:exercise,history:[entry],lifter:friend).pounds == nil)
+        precondition(Programming.target(for:exercise,history:[entry],lifter:lifter,holdIncrease:true).pounds == 25)
+        precondition(Programming.weeklyVisits([entry,entry],lifter:lifter,now:a,calendar:calendar) == 1)
+        let food = Food(id:"synthetic",name:"Synthetic",gramsPerServing:100,values:.init(energy:100,protein:10))
+        let entryA = Ingredient(food:food,grams:150)
+        precondition(entryA.nutrients.protein == 15)
+        let totals = NutritionMath.totals([entryA])
+        precondition(totals.values.energy == 150 && totals.incomplete.contains("Iron") && !totals.incomplete.contains("Protein"))
+        precondition(NutritionGoals(maintenance:2100,deficit:250,addExercise:true).energy(activeEnergy:180) == 2030)
+        precondition(NutritionGoals(fixedCalories:1900,maintenance:2100,deficit:250,addExercise:true).energy(activeEnergy:180) == 1900)
+        let file = FileManager.default.temporaryDirectory.appending(path:"gymapp-smoke-" + UUID().uuidString + ".json")
+        defer { try? FileManager.default.removeItem(at:file) }
+        let store = GymStore(file:file)
+        store.setup(owner:"Test owner",partner:"Test partner")
+        let person = store.owner!.id
+        let session = store.start(.upper,lifter:person)!
+        precondition(store.start(.lower,lifter:person) == session)
+        precondition(store.updateWorkout(session){ $0.slots[0].sets.append(good) })
+        let resumed = GymStore(file:file)
+        precondition(resumed.active(person)?.logged == 1)
+        precondition(resumed.active(person)?.slots.first?.sets.first?.pounds == 25)
+        let recurring = SavedMeal(name:"Fixture meal",group:.snacks,ingredients:[entryA],daily:true,scheduleStart:.now)
+        precondition(resumed.change { $0.meals.append(recurring) })
+        precondition(resumed.pendingMeals(on:.now).count == 1 && resumed.diary(on:.now).isEmpty)
+        precondition(resumed.log(recurring,on:.now,scheduled:true))
+        precondition(!resumed.log(recurring,on:.now,scheduled:true))
+        precondition(resumed.pendingMeals(on:.now).isEmpty && resumed.diary(on:.now).count == 1)
+        print("Passed persistence, active session resume and recurring meal deduplication.")
+        print("Passed weekly variety, five anchors, coverage, distinct lifter targets, overload, attendance, servings, unknown nutrients and exercise credit.")
+    }
+}

@@ -1,0 +1,279 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00000000000000000000002A /* data/benchmarks/fitnessvolt/fitnessvolt-percentiles.json in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000029 /* data/benchmarks/fitnessvolt/fitnessvolt-percentiles.json */; };
+		00000000000000000000002D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002C /* Assets.xcassets */; };
+		00000000000000000000002F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002E /* PrivacyInfo.xcprivacy */; };
+		0000000000000000000000C8 /* FoodLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000064 /* FoodLookup.swift */; };
+		0000000000000000000000C9 /* GymApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000065 /* GymApp.swift */; };
+		0000000000000000000000CA /* HealthBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000066 /* HealthBridge.swift */; };
+		0000000000000000000000CB /* NutritionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000067 /* NutritionModels.swift */; };
+		0000000000000000000000CC /* NutritionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000068 /* NutritionViews.swift */; };
+		0000000000000000000000CD /* ProgressCastle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000069 /* ProgressCastle.swift */; };
+		0000000000000000000000CE /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006A /* Settings.swift */; };
+		0000000000000000000000CF /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006B /* Store.swift */; };
+		0000000000000000000000D0 /* Strava.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006C /* Strava.swift */; };
+		0000000000000000000000D1 /* Training.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006D /* Training.swift */; };
+		0000000000000000000000D2 /* WorkoutSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006E /* WorkoutSync.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		00000000000000000000000A /* GymApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = GymApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000029 /* data/benchmarks/fitnessvolt/fitnessvolt-percentiles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "data/benchmarks/fitnessvolt/fitnessvolt-percentiles.json"; sourceTree = SOURCE_ROOT; };
+		00000000000000000000002B /* GymApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GymApp.entitlements; sourceTree = "<group>"; };
+		00000000000000000000002C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		00000000000000000000002E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		000000000000000000000064 /* FoodLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodLookup.swift; sourceTree = "<group>"; };
+		000000000000000000000065 /* GymApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymApp.swift; sourceTree = "<group>"; };
+		000000000000000000000066 /* HealthBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthBridge.swift; sourceTree = "<group>"; };
+		000000000000000000000067 /* NutritionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionModels.swift; sourceTree = "<group>"; };
+		000000000000000000000068 /* NutritionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionViews.swift; sourceTree = "<group>"; };
+		000000000000000000000069 /* ProgressCastle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressCastle.swift; sourceTree = "<group>"; };
+		00000000000000000000006A /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		00000000000000000000006B /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		00000000000000000000006C /* Strava.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Strava.swift; sourceTree = "<group>"; };
+		00000000000000000000006D /* Training.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Training.swift; sourceTree = "<group>"; };
+		00000000000000000000006E /* WorkoutSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSync.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		000000000000000000000012 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000005 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000006 /* GymApp */,
+				000000000000000000000029 /* data/benchmarks/fitnessvolt/fitnessvolt-percentiles.json */,
+				000000000000000000000007 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000006 /* GymApp */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000064 /* FoodLookup.swift */,
+				000000000000000000000065 /* GymApp.swift */,
+				000000000000000000000066 /* HealthBridge.swift */,
+				000000000000000000000067 /* NutritionModels.swift */,
+				000000000000000000000068 /* NutritionViews.swift */,
+				000000000000000000000069 /* ProgressCastle.swift */,
+				00000000000000000000006A /* Settings.swift */,
+				00000000000000000000006B /* Store.swift */,
+				00000000000000000000006C /* Strava.swift */,
+				00000000000000000000006D /* Training.swift */,
+				00000000000000000000006E /* WorkoutSync.swift */,
+				00000000000000000000002B /* GymApp.entitlements */,
+				00000000000000000000002C /* Assets.xcassets */,
+				00000000000000000000002E /* PrivacyInfo.xcprivacy */,
+			);
+			path = GymApp;
+			sourceTree = "<group>";
+		};
+		000000000000000000000007 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000000A /* GymApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000004 /* GymApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000019 /* Build configuration list for PBXNativeTarget "GymApp" */;
+			buildPhases = (
+				000000000000000000000011 /* Sources */,
+				000000000000000000000012 /* Frameworks */,
+				000000000000000000000013 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GymApp;
+			productName = GymApp;
+			productReference = 00000000000000000000000A /* GymApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					000000000000000000000004 = {
+						CreatedOnToolsVersion = 27.3;
+						SystemCapabilities = {
+							com.apple.HealthKit = {
+								enabled = 1;
+							};
+						};
+					};
+				};
+			};
+			buildConfigurationList = 000000000000000000000018 /* Build configuration list for PBXProject "GymApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 000000000000000000000005;
+			productRefGroup = 000000000000000000000007 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000004 /* GymApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		000000000000000000000013 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000002A /* data/benchmarks/fitnessvolt/fitnessvolt-percentiles.json in Resources */,
+				00000000000000000000002D /* Assets.xcassets in Resources */,
+				00000000000000000000002F /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0000000000000000000000C8 /* FoodLookup.swift in Sources */,
+				0000000000000000000000C9 /* GymApp.swift in Sources */,
+				0000000000000000000000CA /* HealthBridge.swift in Sources */,
+				0000000000000000000000CB /* NutritionModels.swift in Sources */,
+				0000000000000000000000CC /* NutritionViews.swift in Sources */,
+				0000000000000000000000CD /* ProgressCastle.swift in Sources */,
+				0000000000000000000000CE /* Settings.swift in Sources */,
+				0000000000000000000000CF /* Store.swift in Sources */,
+				0000000000000000000000D0 /* Strava.swift in Sources */,
+				0000000000000000000000D1 /* Training.swift in Sources */,
+				0000000000000000000000D2 /* WorkoutSync.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		00000000000000000000001A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		00000000000000000000001B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		00000000000000000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = GymApp/GymApp.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 24FLT5Q5D8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GymApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GymApp;
+				INFOPLIST_KEY_CatalogContact = "$(GYMAPP_CATALOG_CONTACT)";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan food packaging barcodes.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Link strength workouts and read optional sleep and workout energy on this phone.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Save your completed strength workout to Apple Health.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.gymprogress.gymapp;
+				PRODUCT_NAME = GymApp;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		00000000000000000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = GymApp/GymApp.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 24FLT5Q5D8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GymApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GymApp;
+				INFOPLIST_KEY_CatalogContact = "$(GYMAPP_CATALOG_CONTACT)";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan food packaging barcodes.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Link strength workouts and read optional sleep and workout energy on this phone.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Save your completed strength workout to Apple Health.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.gymprogress.gymapp;
+				PRODUCT_NAME = GymApp;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000018 /* Build configuration list for PBXProject "GymApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000001A /* Debug */,
+				00000000000000000000001B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000019 /* Build configuration list for PBXNativeTarget "GymApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000001C /* Debug */,
+				00000000000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
+}

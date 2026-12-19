@@ -1,0 +1,40 @@
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.mobileprovision
+credentials.json
+service-account*.json
+secrets/
+# Personal data: store only in these ignored locations; use synthetic fixtures elsewhere
+private-data/
+local-data/
+backups/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+# Generated/local files
+.DS_Store
+*.log
+node_modules/
+.expo/
+build/
+dist/
+coverage/
+.venv/
+__pycache__/
+
+# Xcode and local service configuration
+DerivedData/
+.build/
+*.xcuserstate
+xcuserdata/
+*.xcresult
+supabase/.temp/
