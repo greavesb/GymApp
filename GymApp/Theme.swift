@@ -66,3 +66,27 @@ extension Theme {
     static let caution = Color.yellow
     static let outside = Color.red
 }
+
+enum CastlePalette {
+    static let night = Color(hex: 0x151220)
+    static let dusk = Color(hex: 0x49275E)
+    static let hills = Color(hex: 0x342344)
+    static let panel = Color(hex: 0x211B2E)
+    static let cream = Color(hex: 0xF2EBD9)
+    static let gold = Color(hex: 0xCEA556)
+    static let shine = Color(hex: 0xFFF2A4)
+    static let stone = Color(hex: 0x716486)
+    static let path = Color(hex: 0x887598)
+    static let base = Color(hex: 0x414C68)
+    static let plum = Color(hex: 0xA357AD)
+    static let jade = Color(hex: 0x528F86)
+    static let sunset = Color(hex: 0xEB7652)
+    static let zones = [plum, jade, gold]
+}
+
+private extension Color {
+    init(hex: Int) {
+        self.init(red: Double(hex >> 16) / 255, green: Double(hex >> 8 & 255) / 255,
+                  blue: Double(hex & 255) / 255)
+    }
+}
