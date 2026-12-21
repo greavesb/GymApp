@@ -124,3 +124,28 @@ struct DoubleValue: Decodable {
         number = raw.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
     }
 }
+
+/// Whole workouts are assigned to their local finish day.
+struct WorkoutEnergy {
+    var interval: DateInterval
+    var kcal: Double?
+    var strava: Bool
+
+    static func total(_ samples: [Self]) -> Double? {
+        let ordered = samples.filter { $0.interval.duration > 0 }.sorted {
+            if $0.strava != $1.strava { return !$0.strava }
+            if ($0.kcal == nil) != ($1.kcal == nil) { return $0.kcal != nil }
+            return $0.interval.duration > $1.interval.duration
+        }
+        var unique: [Self] = []
+        for sample in ordered {
+            let duplicate = unique.contains { other in
+                let overlap = sample.interval.intersection(with: other.interval)?.duration ?? 0
+                return overlap >= 0.6 * min(sample.interval.duration, other.interval.duration)
+            }
+            if !duplicate { unique.append(sample) }
+        }
+        let amounts = unique.compactMap(\.kcal)
+        return amounts.isEmpty ? nil : amounts.reduce(0, +)
+    }
+}

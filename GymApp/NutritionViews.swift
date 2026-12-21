@@ -4,7 +4,11 @@ import VisionKit
 struct NutritionView: View {
     @Environment(GymStore.self) private var store
     @State private var date = Date.now
-    @State private var activeEnergy: Double?
+    @Environment(\.scenePhase) private var phase
+    @State private var lastToday = Calendar.current.startOfDay(for: .now)
+    @State private var energyDate: Date?
+    @State private var kcal: Double?
+    private var activeEnergy: Double? { energyDate == date ? kcal : nil }
     var body: some View {
         let entries = store.diary(on: date)
         let totals = NutritionMath.totals(entries.flatMap(\.ingredients))
@@ -18,17 +22,12 @@ struct NutritionView: View {
                 target("Protein minimum", totals.values.protein, goals.protein, "g", totals.incomplete, base: "Protein")
                 target("Carbs", totals.values.carbohydrates, goals.carbohydrates, "g", totals.incomplete)
                 target("Fat", totals.values.fat, goals.fat, "g", totals.incomplete)
-                if goals.addExercise && goals.fixedCalories == nil {
-                    if let activeEnergy {
-                        Text("Includes \(activeEnergy.formatted(.number.precision(.fractionLength(0)))) kcal from linked workouts.")
-                            .font(.app(.footnote)).foregroundStyle(.secondary)
-                    }
-                    Button("Read linked workout energy from Health") {
-                        Task {
-                            do { activeEnergy = try await HealthBridge().nutritionEnergy(date: date, workouts: store.completed, owner: store.data.owner) }
-                            catch { store.error = error.localizedDescription }
-                        }
-                    }
+                if let activeEnergy {
+                    let included = goals.addExercise && goals.fixedCalories == nil
+                    Text("\(activeEnergy.formatted(.number.precision(.fractionLength(0)))) kcal from Health workouts · \(included ? "Added to target" : "Excluded from target")")
+                        .font(.app(.footnote)).foregroundStyle(.secondary)
+                } else if energyDate == date {
+                    Text("No data. Check Health permissions.").font(.app(.footnote))
                 }
                 Toggle("Food log complete for this day", isOn: Binding(
                     get: { (store.data.completedFoodDays ?? []).contains { Calendar.current.isDate($0, inSameDayAs: date) } },
@@ -81,8 +80,22 @@ struct NutritionView: View {
                 }
             }
         }
-        .navigationTitle("Nutrition")
-        .onChange(of: date) { activeEnergy = nil }
+        .navigationTitle("Food")
+        .task(id: phase == .active ? date : nil) {
+            guard phase == .active else { return }
+            let calendar = Calendar.current
+            let today = calendar.startOfDay(for: .now)
+            if lastToday != today {
+                let follow = calendar.isDate(date, inSameDayAs: lastToday)
+                lastToday = today
+                if follow { date = .now; return }
+            }
+            let selected = date
+            let amount = try? await HealthBridge().dailyEnergy(on: selected)
+            guard !Task.isCancelled, date == selected else { return }
+            kcal = amount
+            energyDate = selected
+        }
     }
     @ViewBuilder
     func target(_ label: String, _ value: Double?, _ target: Double?, _ unit: String, _ incomplete: Set<String>, base: String? = nil) -> some View {

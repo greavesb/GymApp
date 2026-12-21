@@ -14,20 +14,25 @@ struct GymApp: App {
 }
 
 struct RootView: View {
+    @State private var tab = 0
     @Environment(GymStore.self) private var store
     var body: some View {
         @Bindable var store = store
         Group {
             if let owner = store.owner {
                 let active = store.data.lifters.first { $0.id == store.activeLifter } ?? owner
-                TabView {
+                TabView(selection: $tab) {
                     NavigationStack { TodayView(owner: owner) }
-                        .tabItem { Label("Today", systemImage: "calendar") }
+                        .tabItem { Label("Today", systemImage: "calendar") }.tag(0)
                     NavigationStack { ProgressViewScreen(owner: owner) }
-                        .tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }
+                        .tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }.tag(1)
                     NavigationStack { CastleView() }
-                        .tabItem { Label("Castle", systemImage: "shield.lefthalf.filled") }
-                }.tint(active.accent)
+                        .tabItem { Label("Castle", systemImage: "shield.lefthalf.filled") }.tag(2)
+                    NavigationStack { NutritionView() }
+                        .tabItem { Label("Food", systemImage: "fork.knife") }.tag(3)
+                    NavigationStack { SleepView() }
+                        .tabItem { Label("Sleep", systemImage: "moon.stars") }.tag(4)
+                }.tint(tab == 2 ? Theme.brass.color : tab >= 3 ? owner.accent : active.accent)
             } else {
                 NavigationStack { SetupView() }
             }

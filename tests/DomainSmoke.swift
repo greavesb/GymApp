@@ -40,6 +40,11 @@ import Foundation
         precondition(totals.values.energy == 150 && totals.incomplete.contains("Iron") && !totals.incomplete.contains("Protein"))
         precondition(NutritionGoals(maintenance:2100,deficit:250,addExercise:true).energy(activeEnergy:180) == 2030)
         precondition(NutritionGoals(fixedCalories:1900,maintenance:2100,deficit:250,addExercise:true).energy(activeEnergy:180) == 1900)
+        let watch = WorkoutEnergy(interval: .init(start: a, duration: 100), kcal: 73, strava: false)
+        let copy = WorkoutEnergy(interval: .init(start: a.addingTimeInterval(40), duration: 110), kcal: 110, strava: true)
+        let separate = WorkoutEnergy(interval: .init(start: a.addingTimeInterval(41), duration: 100), kcal: 45, strava: false)
+        precondition(WorkoutEnergy.total([copy, watch]) == 73 && WorkoutEnergy.total([watch, separate]) == 118)
+        precondition(WorkoutEnergy.total([]) == nil)
         let file = FileManager.default.temporaryDirectory.appending(path:"gymapp-smoke-" + UUID().uuidString + ".json")
         defer { try? FileManager.default.removeItem(at:file) }
         let store = GymStore(file:file)

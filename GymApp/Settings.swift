@@ -22,8 +22,6 @@ struct SettingsView: View {
                 }
             }
             Section("Personal tracking") {
-                NavigationLink("Nutrition") { NutritionView() }
-                NavigationLink("Sleep") { SleepView() }
                 Toggle("Show recovery adjustment option", isOn: Binding(
                     get: { store.data.recoverySuggestions },
                     set: { on in store.change { $0.recoverySuggestions = on } }

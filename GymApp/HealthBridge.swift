@@ -44,8 +44,7 @@ struct HealthBridge {
         }
     }
     func link(_ workout: Workout) async throws -> HKWorkout {
-        try requireHealth()
-        try await store.requestAuthorization(toShare: [], read: [workoutType, energy, heart])
+        try await requestReadAccess()
         guard let existing = try await matching(workout) else { throw Problem.noMatch }
         return existing
     }
@@ -74,8 +73,7 @@ struct HealthBridge {
         var averageHeartRate: Double?
     }
     func details(id: UUID) async throws -> WorkoutDetails? {
-        try requireHealth()
-        try await store.requestAuthorization(toShare: [], read: [workoutType, energy, heart])
+        try await requestReadAccess()
         let match = HKQuery.predicateForObject(with: id)
         guard let workout = try await HKSampleQueryDescriptor(predicates:[.workout(match)], sortDescriptors: [], limit:1)
             .result(for:store).first else { return nil }
@@ -83,23 +81,27 @@ struct HealthBridge {
         return WorkoutDetails(calories:workout.statistics(for:energy)?.sumQuantity()?.doubleValue(for:.kilocalorie()),
                               averageHeartRate:workout.statistics(for:heart)?.averageQuantity()?.doubleValue(for:bpm))
     }
-    func nutritionEnergy(date: Date, workouts: [Workout], owner: UUID?) async throws -> Double? {
+    func requestReadAccess() async throws {
         try requireHealth()
-        try await store.requestAuthorization(toShare: [], read: [workoutType, energy])
-        let ids = Set(workouts.compactMap { workout -> UUID? in
-            guard let owner, workout.lifter == owner, let end = workout.finished,
-                  Calendar.current.isDate(end, inSameDayAs: date) else { return nil }
-            return workout.healthID
+        try await store.requestAuthorization(toShare: [], read: [sleep, workoutType, energy, heart])
+    }
+
+    func dailyEnergy(on date: Date) async throws -> Double? {
+        try await requestReadAccess()
+        guard let day = Calendar.current.dateInterval(of: .day, for: date) else { return nil }
+        let bounds = HKQuery.predicateForSamples(withStart: day.start, end: day.end, options: .strictEndDate)
+        let workouts = try await HKSampleQueryDescriptor(predicates: [.workout(bounds)], sortDescriptors: []).result(for: store)
+        return WorkoutEnergy.total(workouts.compactMap { workout in
+            guard workout.endDate >= day.start && workout.endDate < day.end else { return nil }
+            let source = workout.sourceRevision.source
+            return WorkoutEnergy(interval: DateInterval(start: workout.startDate, end: workout.endDate),
+                                 kcal: workout.statistics(for: energy)?.sumQuantity()?.doubleValue(for: .kilocalorie()),
+                                 strava: source.bundleIdentifier.localizedCaseInsensitiveContains("strava") ||
+                                    source.name.localizedCaseInsensitiveContains("strava"))
         })
-        guard !ids.isEmpty else { return nil }
-        let predicate = HKQuery.predicateForObjects(with: ids)
-        let linked = try await HKSampleQueryDescriptor(predicates: [.workout(predicate)], sortDescriptors: []).result(for: store)
-        let kcal = linked.compactMap { $0.statistics(for: energy)?.sumQuantity()?.doubleValue(for: .kilocalorie()) }
-        return kcal.isEmpty ? nil : kcal.reduce(0, +)
     }
     func recentSleep() async throws -> [SleepNight] {
-        try requireHealth()
-        try await store.requestAuthorization(toShare: [], read: [sleep])
+        try await requestReadAccess()
         let end = Date.now
         let start = Calendar.current.date(byAdding: .day, value: -8, to: end) ?? end
         let predicate = HKQuery.predicateForSamples(withStart:start, end:end)
@@ -131,26 +133,35 @@ struct SleepView: View {
     @Environment(GymStore.self) private var store
     @State private var nights: [SleepNight] = []
     @State private var loaded = false
-    @State private var busy = false
+    @Environment(\.scenePhase) private var phase
+
     var body: some View {
         List {
             Section {
-                Button("Read recent sleep from Apple Health") {
-                    guard !busy else { return }
-                    busy = true
-                    Task {
-                        defer { busy = false }
-                        do { nights = try await HealthBridge().recentSleep(); loaded = true }
-                        catch { store.error = error.localizedDescription }
-                    }
-                }.disabled(busy)
-            } footer: { Text("Sleep stays on this device.") }
-            if loaded && nights.isEmpty { Text("No sleep data is available for the last week.") }
-            ForEach(nights) { night in
-                let minutes = Int(night.time / 60)
-                LabeledContent(night.date.formatted(date:.abbreviated,time:.omitted), value: "\(minutes / 60) h \(minutes % 60) m")
-            }
-        }.navigationTitle("Sleep")
+                if !loaded { ProgressView() }
+                else if nights.isEmpty { Text("No data. Check Health permissions.") }
+                ForEach(nights) { night in
+                    let minutes = Int(night.time / 60)
+                    LabeledContent(night.date.formatted(date:.abbreviated,time:.omitted), value: "\(minutes / 60) h \(minutes % 60) m")
+                }
+            } header: { Text("Recent nights") } footer: { Text("Sleep stays on this device.") }
+        }
+        .navigationTitle("Sleep")
+        .task(id: phase) { if phase == .active { await refresh() } }
+        .refreshable { await refresh() }
+    }
+
+    private func refresh() async {
+        do {
+            let result = try await HealthBridge().recentSleep()
+            guard !Task.isCancelled else { return }
+            nights = result
+        } catch {
+            guard !Task.isCancelled else { return }
+            nights = []
+            store.error = error.localizedDescription
+        }
+        loaded = true
     }
 }
 
@@ -177,13 +188,13 @@ struct WorkoutSummary: View {
                 if workout.lifter == store.data.owner {
                     WorkoutShare(workout: workout)
                     Section("Apple Health") {
-                        if let healthID = workout.healthID {
+                        if workout.healthID != nil {
                             Label("Health workout linked", systemImage:"checkmark.circle")
-                            if let details {
+                            if let details, details.calories != nil || details.averageHeartRate != nil {
                                 LabeledContent("Active energy", value: details.calories.map { "\($0.formatted(.number.precision(.fractionLength(0)))) kcal" } ?? "Unavailable")
                                 LabeledContent("Average heart rate", value: details.averageHeartRate.map { "\($0.formatted(.number.precision(.fractionLength(0)))) bpm" } ?? "Unavailable")
                             } else {
-                                Button("Read workout details") { loadDetails(healthID) }.disabled(healthBusy)
+                                Text("No data. Check Health permissions.")
                             }
                         }
                         else {
@@ -196,22 +207,18 @@ struct WorkoutSummary: View {
                 }
             }
             .navigationTitle("Workout saved")
+            .task(id: workout.healthID) {
+                details = nil
+                guard workout.lifter == store.data.owner, let id = workout.healthID else { return }
+                do { details = try await HealthBridge().details(id: id) }
+                catch { if !Task.isCancelled { store.error = error.localizedDescription } }
+            }
             .confirmationDialog("Save a workout to Apple Health?", isPresented: $askWrite, titleVisibility: .visible) {
                 Button("Save duration") { health(for:workout, link:false) }
                 Button("Cancel", role:.cancel) {}
             } message: {
                 Text("If you recorded it on Apple Watch, link that workout instead.")
             }
-        }
-    }
-    private func loadDetails(_ id: UUID) {
-        healthBusy = true
-        Task {
-            defer { healthBusy = false }
-            do {
-                details = try await HealthBridge().details(id:id)
-                if details == nil { store.error = "The linked workout is unavailable in Apple Health." }
-            } catch { store.error = error.localizedDescription }
         }
     }
     private func health(for workout: Workout, link: Bool) {
