@@ -4,7 +4,7 @@ Design proposal, 2026-12-18. Requirements and screen designs only; no app archit
 
 ## Product direction
 
-A quiet, attractive app for two people to complete three balanced workouts a week, record individual progress, and build a shared castle. Use three tabs: **Today**, **Progress**, **Castle**. Put settings behind the profile button. Keep one primary action per screen, short labels, generous spacing, large tap targets, and ink and plum with warm stone and brass accents. Support light/dark appearance and larger text. Show additional information on demand.
+A quiet, attractive app for two people to complete three balanced workouts a week, record individual progress, and build a shared castle. Use five tabs in order — **Today**, **Progress**, **Castle**, **Food**, **Sleep**. Put settings behind the profile button. Keep one primary action per screen, short labels, generous spacing, large tap targets, and ink and plum with warm stone and brass accents. Support light/dark appearance and larger text. Show additional information on demand.
 
 No social feed, ads, caption composer, photo sharing, leaderboard, dashboard full of metrics, or empty wellness placeholders. Castle progress belongs mainly in its tab and the end-of-workout celebration. It should not interrupt set logging.
 
@@ -21,7 +21,7 @@ No social feed, ads, caption composer, photo sharing, leaderboard, dashboard ful
 | Workout history detail | Recorded sets, person, duration, edit/correction controls, and export status. Changes do not silently create another external activity. |
 | Castle | One castle scene with earned banners mounted on the walls, physical previews of planned structures, and a milestone list with colored earned banners and muted upcoming banners. Select a planned component to see its location and requirement. |
 | Settings | Profile/device owner, equipment/preferences, connections, privacy, export/delete data. Health and Strava connections are separate from the selected lifter. |
-| Sleep and Nutrition | Optional private views accessed through Settings. Sleep shows duration and recent trend. Nutrition groups the diary by meal, shows daily targets, and supports barcode/name lookup, verified gram portions, saved meals, and daily schedules. |
+| Sleep and Nutrition | Optional tabs for the owner of this phone. Sleep shows duration and recent trend. Nutrition groups the diary by meal, shows daily targets, and supports barcode/name lookup, verified gram portions, saved meals, and daily schedules. |
 
 Flow: **Today → preview → log sets → complete → optionally export**. Progress and Castle are secondary destinations. A failed export leaves the workout saved and offers a retry; permission denial does not block logging.
 
@@ -73,7 +73,7 @@ Workout duration and Apple Exercise-ring credit are different concepts. Apple's 
 
 ## Sleep and nutrition
 
-Include both in the current proposed scope, opt-in per person. Keep them accessible through Settings. Private records and wellness inputs belong to the person's profile. A partner can still log exercise sets without seeing sleep or food entries.
+Include both in the current proposed scope, opt-in per person. Separate the two personal tabs from the logging flow. Private records and wellness inputs belong to the person's profile. A partner can still log exercise sets without seeing sleep or food entries.
 
 - **Sleep** reads available sleep records from Apple Health with separate consent. Summarize total asleep time without double-counting overlapping samples and show recent nights. Keep unavailable readings explicit. [Apple sleep analysis](https://developer.apple.com/documentation/healthkit/hkcategorytypeidentifier/sleepanalysis)
 - **Nutrition** offers name search or barcode scan for product lookup. Confirm the matched brand, product, and size before applying nutrient values to weighed grams. Show daily calories and macros with available micronutrients in details. Offer name search if the barcode returns no match, with missing values shown as unknown. A barcode identifies a product. The provider supplies its nutrition values. USDA FoodData Central is a candidate for name search and branded GTIN/UPC matching. Apple VisionKit is a candidate for scanning on supported iPhones. Evaluate actual shopping-market coverage and matching against real products during integration testing. [FoodData Central API](https://fdc.nal.usda.gov/api-guide/) · [USDA branded foods](https://fdc.nal.usda.gov/faq/) · [Apple VisionKit](https://developer.apple.com/documentation/visionkit/datascannerviewcontroller)

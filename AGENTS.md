@@ -24,6 +24,6 @@ After functional requirements are confirmed, compare feasible options on impleme
 
 ## Product design and integrations
 
-Read DESIGN.md when changing product flows or integration plans. Maintain the minimalist design requirement; keep optional nutrition and sleep in personal views away from primary workout navigation. Use synthetic values in mockups. Preserve weekly anchors and balanced program intent when designing substitutions.
+Read DESIGN.md when changing product flows or integration plans. Maintain the minimalist design requirement; keep optional Food and Sleep tabs owner-only and out of the workout flow. Use Today, Progress, Castle, Food and Sleep. Add only optional persisted fields for v1 compatibility. Keep domain and FIT files free of SwiftUI. Use Theme.swift, Dynamic Type, 44 pt targets, text with status colors and both appearances. Register all Swift sources and resources in the Xcode project. Use synthetic values in mockups. Preserve weekly anchors and balanced program intent when designing substitutions.
 
 Separate the person being logged from the authenticated device/account owner. Never export a partner's workout into the wrong Health store or Strava account. Preserve calorie provenance, handle missing permissions/data, and prevent duplicate Watch/Health/Strava records. A prototype button is not a real connection or export. Keep integration claims grounded in current official documentation.

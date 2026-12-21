@@ -55,6 +55,17 @@ These reflect the initial request. Individual product requirements and the light
 - NUTR-005: Let users choose fixed energy targets or targets based on a maintenance/TDEE estimate and a configured deficit. Support optional exercise adjustment with an explicit distinction between a baseline that excludes exercise and a TDEE that already includes it. Never count the same workout twice. Show personalized protein minimums and other macro targets. The user’s examples are configurable values.
 
 
+## Requested iOS revision — current acceptance criteria
+
+The supplied update plan confirms this revision of the existing native app. These criteria supersede conflicting draft examples below. Other proposed defaults remain open.
+
+- UX-002 — Today and Progress share the selected lifter and accent. Castle uses its own palette. Food and Sleep are separate owner-only tabs. Use scalable Montserrat.
+- NUTR-006 — Keep liquids in ml, support kJ-only labels, preserve unknowns and old snapshots. Allow percentage macros totaling 100 and editable minimum, maximum or range rules for all eight nutrients. Show incomplete and unfinished days conservatively.
+- HEALTH-004 — Automatically refresh authorized sleep, linked details and daily workout energy. Prefer non-Strava copies at 60% overlap of the shorter interval. Only credit a baseline excluding exercise.
+- LOG-002 — Allow extra sets and distinct library exercises before finishing. Judge progression on the planned sets. Chart daily volume or bodyweight reps by lifter.
+- GAME-004 — Show the weekly gate and tower requirements, unique earned banners, milestones and nine trophy positions across both lifters and Together. Respect Reduce Motion.
+- EXPORT-002 — Replace API posting with an owner-only FIT file containing strength sets and a separate manual upload step. Preserve household workout sync and local Health identifiers.
+
 ## Scope review — remaining proposed defaults
 
 These defaults are proposals awaiting user review; they do not override confirmed requirements. Approving this section and the checklist below establishes the functional baseline for technology evaluation. Implementation details can then be refined without reopening settled product scope.
@@ -69,7 +80,7 @@ These defaults are proposals awaiting user review; they do not override confirme
 
 ## Proposed interface and integrations
 
-See [DESIGN.md](DESIGN.md) for the three-tab structure, sub-pages, workout flow, draft weekly programming, integration evidence, and remaining decisions. The mockups are design prototypes outside the app repository; their values are synthetic. This proposal does not approve architecture or implement any export.
+See [DESIGN.md](DESIGN.md) for the five-tab structure, sub-pages, workout flow, draft weekly programming, integration evidence, and remaining decisions. The mockups are design prototypes outside the app repository; their values are synthetic. This proposal does not approve architecture or implement any export.
 
 ## Inputs for technology comparison
 
@@ -91,7 +102,7 @@ This groups the confirmed direction into a proposed first-release scope. Core pr
 | Personal progress | Recognize individual weight and rep personal bests | PROG-001 | Core |
 | Automatic exercise levels and achievements | Calculate in-app exercise ratings and unlock achievements; validate source coverage and tier rules | BENCH-001, BENCH-003 | Required direction; coverage/model review pending |
 | Exercise reference | Show a picture or link from the exercise | MEDIA-001 | Core |
-| Minimal interface | Three proposed tabs; focus on quick logging and reveal detail on demand | UX-001 | Required design direction |
+| Minimal interface | Five tabs; focus on quick logging and reveal detail on demand | UX-001 | Required design direction |
 | Strava export | Save then export weight-training activity and duration without caption/photos | EXPORT-001 | Requested for launch |
 | Apple Health | Correct-person workout/energy handling and existing Watch-workout linking; validate calories and ring behavior | HEALTH-001–003 | Requested for launch |
 | Nutrition and sleep | Private daily diary with targets, barcode/name lookup, named meals, and confirmed daily schedules. Apple Health sleep and opt-in workout inputs | NUTR-001–005, FUTURE-001, FUTURE-002, WELL-001 | Requested for current scope |
