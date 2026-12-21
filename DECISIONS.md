@@ -127,3 +127,13 @@ The user installed Xcode and asked to build the full app. Proceeded with the nat
 ## Pending technology decision
 
 Stack recommendation is documented in D-017. Provider activation, costs, and signing remain pending.
+
+## D-019 — Requested iOS revision
+
+Status is requested for the existing native app. This supersedes D-013 and the direct Strava portion of D-018. Use manual owner FIT sharing to remove the server credential dependency and include sets. The owner checks the destination account and existing imports. The app cannot deduplicate a manual upload. Supabase remains optional for finished workouts. Ask for confirmation before binding local lifters because signing out cannot reverse an incorrect pairing.
+
+The new five-tab design supersedes the three-tab proposal in D-012. Use separate owner views for automatic authorized Health reads, percentage targets and private food tracking. Prefer non-Strava copies for substantial workout overlap. The heuristic can merge genuinely concurrent activities. Local measurements and settings stay on the device.
+
+## D-020 — Castle rendering
+
+Status is the plan’s conditional fallback, pending iPhone review. The requested RealityKit option requires a verified transparent scene and tracking pins. This checkout lacks an iOS SDK for that proof. Use a SwiftUI Canvas with a common isometric projection for geometry and controls. It supports motion and static rendering without an imported model. Revisit true 3D only after testing both prerequisites. Use the existing weekly thresholds and nine trophies from the update plan where the mockups differ.

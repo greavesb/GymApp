@@ -2,7 +2,7 @@
 
 A private mobile app for shared gym consistency, guided workouts, and individual lifting progress, collaboratively developed by two people using separate Codex conversations. The first-release direction includes a lightweight shared castle-building experience; deeper game mechanics are deferred.
 
-Status: first-release requirements drafted for review. In-app strength levels and achievements are required; an initial benchmark dataset is available for review and broader coverage remains open. The design proposal includes individual set logging, varied training, Strava and Apple Health integration, and optional sleep and nutrition. A native SwiftUI implementation is available in GymApp.xcodeproj. See BUILDING.md for device signing and integration setup.
+The native iPhone app has Today, Progress, Castle, Food and Sleep tabs. It saves locally and can share finished workouts with one invited partner through manual Supabase sync. Strava export is an optional file upload. See [BUILDING.md](BUILDING.md) for in-place upgrades, second-phone installation, household setup and checks. Device acceptance and broader benchmark coverage remain open.
 
 ## Shared source of truth
 
