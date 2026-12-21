@@ -27,6 +27,16 @@ import Foundation
         precondition(Programming.target(for:exercise,history:[entry],lifter:friend).pounds == nil)
         precondition(Programming.target(for:exercise,history:[entry],lifter:lifter,holdIncrease:true).pounds == 25)
         precondition(Programming.weeklyVisits([entry,entry],lifter:lifter,now:a,calendar:calendar) == 1)
+        var extra = entry
+        extra.id = UUID()
+        extra.slots[0].exercise.sets += 1
+        extra.slots[0].sets.append(.init(pounds: 5, reps: 4, effort: .hard))
+        let pull = Programming.exercises.first { $0.id == "pull-up" }!
+        extra.slots.append(TrainingSlot(exercise: pull, sets: [good, good]))
+        precondition(Programming.target(for: exercise, history: [extra], lifter: lifter).pounds == 27.5)
+        let volume = Programming.dailyTotals(exercise, history: [entry, extra], lifter: lifter, calendar: calendar)
+        precondition(volume.count == 1 && volume[0].value == 1820)
+        precondition(Programming.dailyTotals(pull, history: [extra], lifter: lifter).first?.value == 24)
         let drink = #"{"code":"123","product_name":"Test","serving_quantity_unit":"ml","serving_quantity":"250","nutriments":{"energy_100g":418.4,"proteins_serving":"6","sodium_100g":0.05}}"#
         let liquid = try JSONDecoder().decode(CatalogProduct.self, from: Data(drink.utf8)).food!
         precondition(liquid.portionUnit == "ml" && liquid.gramsPerServing == 250 && liquid.values.protein == 6)
@@ -67,6 +77,8 @@ import Foundation
         let session = store.start(.upper,lifter:person)!
         precondition(store.start(.lower,lifter:person) == session)
         precondition(store.updateWorkout(session){ $0.slots[0].sets.append(good) })
+        let squat = Programming.exercises.first { $0.id == "squat" }!
+        precondition(store.addExercise(squat, to: session) != nil && store.addExercise(squat, to: session) == nil)
         let resumed = GymStore(file:file)
         precondition(resumed.active(person)?.logged == 1)
         precondition(resumed.active(person)?.slots.first?.sets.first?.pounds == 25)

@@ -232,6 +232,12 @@ struct WorkoutView: View {
                     }
                     Button("Save set") { save(workout, slot) }.fontWeight(.semibold)
                 }
+                Button("Add set", systemImage: "plus.circle") {
+                    editSlot(workout.id, slot.id) {
+                        $0.exercise.sets += 1
+                        $0.skipped = false
+                    }
+                }
                 if !slot.sets.isEmpty {
                     Button("Undo last set") {
                         editSlot(workout.id, slot.id) { _ = $0.sets.popLast() }
@@ -254,7 +260,7 @@ struct WorkoutView: View {
         .navigationTitle(workout.day.rawValue)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { Button("Exercises") { showOverview = true } }
-        .onAppear { reload(workout, slot) }
+        .onAppear { slotID = slot.id; reload(workout, slot) }
         .onChange(of: slot.id) { reload(workout, slot) }
         .confirmationDialog("Save this workout?", isPresented: $confirmFinish, titleVisibility: .visible) {
             Button("Finish and save") {
@@ -265,7 +271,7 @@ struct WorkoutView: View {
         }
         .sheet(isPresented: $swap) {
             NavigationStack {
-                List(Programming.exercises.filter { $0.movement == slot.exercise.movement && $0.id != slot.exercise.id }) { replacement in
+                List(available(in: workout).filter { $0.movement == slot.exercise.movement }) { replacement in
                     Button(replacement.name) {
                         editSlot(workout.id, slot.id) { $0.exercise = replacement }
                         if let current, let updated = self.slot(in: current) { reload(current, updated) }
@@ -277,17 +283,36 @@ struct WorkoutView: View {
         }
         .sheet(isPresented: $showOverview) {
             NavigationStack {
-                List(workout.slots) { entry in
-                    Button {
-                        slotID = entry.id
-                        reload(workout, entry)
-                        showOverview = false
-                    } label: {
-                        LabeledContent(entry.exercise.name, value: "\(entry.sets.count)/\(entry.exercise.sets)")
+                List {
+                    Section("This workout") {
+                        ForEach(workout.slots) { entry in
+                            Button {
+                                slotID = entry.id
+                                reload(workout, entry)
+                                showOverview = false
+                            } label: {
+                                LabeledContent(entry.exercise.name, value: "\(entry.sets.count)/\(entry.exercise.sets)")
+                            }
+                        }
+                    }
+                    Section("Add exercise") {
+                        ForEach(available(in: workout)) { exercise in
+                            Button(exercise.name, systemImage: "plus") {
+                                if let added = store.addExercise(exercise, to: workout.id) {
+                                    slotID = added
+                                    showOverview = false
+                                }
+                            }
+                        }
                     }
                 }.navigationTitle("Exercises")
                     .toolbar { Button("Done") { showOverview = false } }
             }
+        }
+    }
+    private func available(in workout: Workout) -> [Exercise] {
+        Programming.exercises.filter { exercise in
+            !workout.slots.contains { $0.exercise.id == exercise.id }
         }
     }
     private func editSlot(_ workout: UUID, _ slot: UUID, _ update: (inout TrainingSlot) -> Void) {

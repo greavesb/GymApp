@@ -80,6 +80,13 @@ final class GymStore {
         guard let index = data.workouts.firstIndex(where: { $0.id == id }) else { return false }
         return change { update(&$0.workouts[index]) }
     }
+    func addExercise(_ exercise: Exercise, to id: UUID) -> UUID? {
+        guard let current = workout(id), current.finished == nil,
+              !current.slots.contains(where: { $0.exercise.id == exercise.id }) else { return nil }
+        let slot = TrainingSlot(exercise: exercise)
+        return updateWorkout(id) { $0.slots.append(slot) } ? slot.id : nil
+    }
+
     func diary(on date: Date) -> [DiaryEntry] {
         data.diary.filter { Calendar.current.isDate($0.date, inSameDayAs: date) }
     }
