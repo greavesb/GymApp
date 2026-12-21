@@ -14,41 +14,8 @@ struct FoodLookup {
             }
         }
     }
-    private struct Product: Decodable {
-        var code: String?
-        var product_name: String?
-        var brands: String?
-        var serving_quantity: DoubleValue?
-        var serving_quantity_unit: String?
-        var product_quantity_unit: String?
-        var nutriments: [String: DoubleValue]?
-        var food: Food? {
-            guard let code, let product_name, !product_name.isEmpty, let nutriments else { return nil }
-            let measuredServing = serving_quantity_unit == "g" ? serving_quantity?.number : nil
-            let isLiquid = [serving_quantity_unit, product_quantity_unit].contains { $0?.lowercased() == "ml" }
-            let grams = (measuredServing ?? 0) > 0 ? (measuredServing ?? 100) : 100
-            func nutrient(_ prefix: String, multiplier: Double = 1) -> Double? {
-                if measuredServing != nil, let direct = nutriments[prefix + "_serving"]?.number { return direct * multiplier }
-                if isLiquid { return nil }
-                return nutriments[prefix + "_100g"]?.number.map { $0 * grams / 100 * multiplier }
-            }
-            return Food(id: "off:" + code, name: product_name, brand: brands ?? "", source: "Open Food Facts",
-                        gramsPerServing: grams, values: .init(energy: nutrient("energy-kcal"), protein: nutrient("proteins"),
-                carbohydrates: nutrient("carbohydrates"), fat: nutrient("fat"), fiber: nutrient("fiber"),
-                calcium: nutrient("calcium", multiplier: 1000), iron: nutrient("iron", multiplier: 1000),
-                sodium: nutrient("sodium", multiplier: 1000)))
-        }
-    }
-    private struct DoubleValue: Decodable {
-        var number: Double?
-        init(from decoder: Decoder) throws {
-            let value = try decoder.singleValueContainer()
-            let raw = (try? value.decode(Double.self)) ?? (try? value.decode(String.self)).flatMap(Double.init)
-            number = raw.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
-        }
-    }
-    private struct ProductResult: Decodable { var product: Product? }
-    private struct SearchResult: Decodable { var products: [Product] }
+    private struct ProductResult: Decodable { var product: CatalogProduct? }
+    private struct SearchResult: Decodable { var products: [CatalogProduct] }
     private let fields = "code,product_name,brands,serving_quantity,serving_quantity_unit,product_quantity_unit,nutriments"
     func barcode(_ input: String) async throws -> [Food] {
         let code = input.trimmingCharacters(in: .whitespacesAndNewlines)

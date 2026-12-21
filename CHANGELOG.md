@@ -4,6 +4,13 @@ Record meaningful changes here; release versions will be introduced once an app 
 
 ## Unreleased
 
+### iOS fitness update
+
+- Added scalable Montserrat, profile accents, Food and Sleep tabs and automatic authorized Health reads. Fixed liquid servings and kJ fallback. Added calorie-based macros and adjustable status limits for eight nutrients.
+- Added extra sets, library exercises and daily volume or rep charts. Extra drop sets no longer affect progression.
+- Added interactive isometric construction, milestones and a nine-position trophy room. The RealityKit path remains unverified.
+- Replaced direct Strava posting with owner-only FIT sharing and an optional backend retirement migration. Added first-pairing confirmation and early refresh-token storage. Documented updating both phones and setting up manual household sync.
+
 ### Added
 
 - Shared requirements, roadmap, decision log, and Codex collaboration instructions.

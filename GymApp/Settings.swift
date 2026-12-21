@@ -22,8 +22,6 @@ struct SettingsView: View {
                 }
             }
             Section("Personal tracking") {
-                NavigationLink("Nutrition") { NutritionView() }
-                NavigationLink("Sleep") { SleepView() }
                 Toggle("Show recovery adjustment option", isOn: Binding(
                     get: { store.data.recoverySuggestions },
                     set: { on in store.change { $0.recoverySuggestions = on } }
@@ -56,6 +54,13 @@ struct ProfileEditor: View {
         Form {
             Section {
                 TextField("Name", text: $profile.name)
+                Picker("Accent", selection: $profile.theme) {
+                    Text("Automatic").tag(nil as String?)
+                    ForEach(Theme.allCases, id: \.self) { theme in
+                        Label(theme.rawValue.capitalized, systemImage: "circle.fill")
+                            .foregroundStyle(theme.color).tag(Optional(theme.rawValue))
+                    }
+                }
                 NumberField("Bodyweight (lb)", value: $profile.bodyweight)
                 Picker("Benchmark comparison", selection: $profile.comparison) {
                     Text("Off").tag(nil as Lifter.Comparison?)

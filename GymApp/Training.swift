@@ -51,6 +51,7 @@ struct Workout: Codable, Identifiable {
 struct Lifter: Codable, Identifiable {
     var id = UUID()
     var name: String
+    var theme: String? = nil
     var bodyweight: Double? = nil
     var comparison: Comparison? = nil
     enum Comparison: String, Codable, CaseIterable { case female, male }
@@ -107,13 +108,15 @@ enum Programming {
             .lazy.compactMap { workout in
                 workout.slots.first { $0.exercise.id == exercise.id && !$0.sets.isEmpty }
             }.first
-        guard let previous, let last = previous.sets.last else {
+        let planned = exercises.first { $0.id == exercise.id }?.sets ?? exercise.sets
+        let workSets = (previous?.sets ?? []).prefix(planned)
+        guard let last = workSets.last else {
             return .init(pounds: exercise.load == .bodyweight ? 0 : nil, reps: exercise.lowReps,
                          reason: "Choose a comfortable starting load.")
         }
-        let comparable = previous.sets.count >= exercise.sets &&
-            previous.sets.allSatisfy { $0.pounds == last.pounds && $0.effort != .hard }
-        let minimumReps = previous.sets.map(\.reps).min() ?? exercise.lowReps
+        let comparable = workSets.count == planned &&
+            workSets.allSatisfy { $0.pounds == last.pounds && $0.effort != .hard }
+        let minimumReps = workSets.map(\.reps).min() ?? exercise.lowReps
         if comparable, minimumReps >= exercise.highReps, !holdIncrease {
             let increment: Double = exercise.load == .dumbbell ? 2.5 : 5
             return .init(pounds: last.pounds + increment, reps: exercise.lowReps,
@@ -123,6 +126,26 @@ enum Programming {
         return .init(pounds: last.pounds, reps: min(exercise.highReps, max(exercise.lowReps, reps)),
                      reason: holdIncrease ? "Keep your previous load while you review recovery." : "Build reps at your previous load.")
     }
+    struct DayTotal: Identifiable {
+        let id: Date
+        let value: Double
+    }
+
+    static func dailyTotals(_ exercise: Exercise, history: [Workout], lifter: UUID,
+                            calendar: Calendar = .current) -> [DayTotal] {
+        var totals: [Date: Double] = [:]
+        for workout in history where workout.lifter == lifter {
+            guard let finish = workout.finished else { continue }
+            let day = calendar.startOfDay(for: finish)
+            for slot in workout.slots where slot.exercise.id == exercise.id {
+                for set in slot.sets {
+                    totals[day, default: 0] += Double(set.reps) * (exercise.load == .bodyweight ? 1 : set.pounds)
+                }
+            }
+        }
+        return totals.map { DayTotal(id: $0.key, value: $0.value) }.sorted { $0.id < $1.id }
+    }
+
     static func weeklyVisits(_ history: [Workout], lifter: UUID, now: Date = .now, calendar: Calendar = .current) -> Int {
         var week = calendar
         week.firstWeekday = 2

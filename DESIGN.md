@@ -1,10 +1,10 @@
 # GymApp — proposed experience
 
-Design proposal, 2026-12-18. Requirements and screen designs only; no app architecture selected, integrations connected, or real workouts exported. Mockup numbers are synthetic, not workout prescriptions or calculated strength classifications.
+Current revision and earlier design proposals. See BUILDING.md for implemented features and limitations. Mockup numbers are synthetic, not workout prescriptions or calculated strength classifications.
 
 ## Product direction
 
-A quiet, attractive app for two people to complete three balanced workouts a week, record individual progress, and build a shared castle. Use three tabs: **Today**, **Progress**, **Castle**. Put settings behind the profile button. Keep one primary action per screen, short labels, generous spacing, large tap targets, and ink and plum with warm stone and brass accents. Support light/dark appearance and larger text. Show additional information on demand.
+A quiet, attractive app for two people to complete three balanced workouts a week, record individual progress, and build a shared castle. Use five tabs in order — **Today**, **Progress**, **Castle**, **Food**, **Sleep**. Put settings behind the profile button. Keep one primary action per screen, short labels, generous spacing, large tap targets, and ink and plum with warm stone and brass accents. Support light/dark appearance and larger text. Show additional information on demand.
 
 No social feed, ads, caption composer, photo sharing, leaderboard, dashboard full of metrics, or empty wellness placeholders. Castle progress belongs mainly in its tab and the end-of-workout celebration. It should not interrupt set logging.
 
@@ -16,12 +16,12 @@ No social feed, ads, caption composer, photo sharing, leaderboard, dashboard ful
 | Workout preview | Ordered exercises, approximately 40 minutes, and per-person sets/reps/weights. See targets, swap an exercise, adjust personal emphasis, start. |
 | Active workout | Current exercise and set number, editable target, Save Set, and Next Exercise. Start on the signed-in lifter. Partner logging is an explicit switch with separate set positions. Offer rest guidance between sets. |
 | Exercise reference / swap sheet | Picture or technique reference; alternatives filtered by equipment and movement/muscle role. Changes affect one person unless applied to both explicitly. |
-| Workout complete | Each person's actual duration, personal records/achievement, Health status, and one Strava export button for the appropriate account. No caption or photo step. |
+| Workout complete | Each person's actual duration, personal records/achievement, Health status, and an optional Strava file for the phone owner. No caption or photo step. |
 | Progress | Person switcher, attendance history, exercise list, recent records and current levels. Tap an exercise for its history, next level target, and compact source information. |
 | Workout history detail | Recorded sets, person, duration, edit/correction controls, and export status. Changes do not silently create another external activity. |
 | Castle | One castle scene with earned banners mounted on the walls, physical previews of planned structures, and a milestone list with colored earned banners and muted upcoming banners. Select a planned component to see its location and requirement. |
-| Settings | Profile/device owner, equipment/preferences, connections, privacy, export/delete data. Health and Strava connections are separate from the selected lifter. |
-| Sleep and Nutrition | Optional private views accessed through Settings. Sleep shows duration and recent trend. Nutrition groups the diary by meal, shows daily targets, and supports barcode/name lookup, verified gram portions, saved meals, and daily schedules. |
+| Settings | Profile/device owner, equipment/preferences, connections, privacy, export/delete data. Health access and FIT sharing remain with the phone owner. |
+| Sleep and Nutrition | Optional tabs for the owner of this phone. Sleep shows duration and recent trend. Nutrition groups the diary by meal, shows daily targets, and supports barcode/name lookup, verified gram portions, saved meals, and daily schedules. |
 
 Flow: **Today → preview → log sets → complete → optionally export**. Progress and Castle are secondary destinations. A failed export leaves the workout saved and offers a retry; permission denial does not block logging.
 
@@ -47,15 +47,9 @@ The adjusted demo shows Week A and Week B, separate set queues per lifter, a sam
 
 Equipment confirmed: squat racks, barbells, adjustable benches, dumbbells, kettlebells, bands, Smith machines, adjustable cables, common machines including abductor/adductor, leg curl, low row and pulldown, and yoga mats. Model gym availability without assuming every gym has identical machines or increments.
 
-## Strava — minimal direct export
+## Strava — owner FIT export
 
-Proposed payload: an activity titled **Weight Training**, type `WeightTraining`, the person's workout start time, and actual duration in seconds. Omit description, photos, sets, reps, calorie values, and heart rate. Strava's manual-activity endpoint supports this with `activity:write` authorization. [Strava activity API](https://developers.strava.com/docs/reference/#api-Activities-createActivity).
-
-Each person connects their own account through OAuth. Keep the client secret and tokens out of Git and the mobile bundle; select protected storage/token handling during architecture review. [Strava authentication](https://developers.strava.com/docs/authentication/).
-
-Proposed UX: export your own completed workout from your signed-in profile after both people can log together. Exporting a partner's record is not implicitly authorized by logging it. If partner export is wanted, define explicit delegation separately. Store remote activity IDs and an export ledger; block repeated taps and reconcile an ambiguous timeout before creating another activity. Respect each account's privacy settings.
-
-Current setup dependency: Strava documents a subscription requirement for registering an API app, initially limited to its owner, with a dashboard upgrade to 10 athletes. Verify this in the chosen account before implementation. No account has been connected or subscription purchased. [Getting started](https://developers.strava.com/docs/getting-started/).
+On a saved owner workout, offer a FIT file with session timing and strength sets. Set times encode sequence because individual timestamps were never recorded. The owner selects the file in [Strava’s uploader](https://www.strava.com/upload/select) after checking the account and any existing Watch import. No direct posting, OAuth or shared export history remains. Verify set display on a real upload. [Strava file support](https://support.strava.com/en-us/articles/15402066-how-do-i-get-my-activities-to-strava)
 
 ## Apple Health, Fitness, and Watch
 
@@ -69,11 +63,11 @@ Workout duration and Apple Exercise-ring credit are different concepts. Apple's 
 
 **Correct person, correct phone:** a phone's Health store belongs to its owner. If someone logs a partner's sets, sync the workout to that partner's GymApp profile and let their own device write to their Health store. Selecting another lifter must never redirect Health writes into the wrong person's store.
 
-**One export route per destination:** Strava can write workouts back into Health and can auto-import Apple Watch workouts. Its Health bridge does not import third-party Health workouts generally. Therefore use direct GymApp → Strava export, detect/match existing workouts, and guide users to avoid competing automatic routes for these sessions. Do not rely on Health as a relay to Strava. [Strava's Health sync rules](https://support.strava.com/en-us/articles/15402024-apple-health-and-strava).
+**One export route per destination:** Strava can write workouts back into Health and can auto-import Apple Watch workouts. Its Health bridge does not import third-party Health workouts generally. Check for imports before uploading a file manually. Do not rely on Health as a relay to Strava. [Strava's Health sync rules](https://support.strava.com/en-us/articles/15402024-apple-health-and-strava).
 
 ## Sleep and nutrition
 
-Include both in the current proposed scope, opt-in per person. Keep them accessible through Settings. Private records and wellness inputs belong to the person's profile. A partner can still log exercise sets without seeing sleep or food entries.
+Include both in the current proposed scope, opt-in per person. Separate the two personal tabs from the logging flow. Private records and wellness inputs belong to the person's profile. A partner can still log exercise sets without seeing sleep or food entries.
 
 - **Sleep** reads available sleep records from Apple Health with separate consent. Summarize total asleep time without double-counting overlapping samples and show recent nights. Keep unavailable readings explicit. [Apple sleep analysis](https://developer.apple.com/documentation/healthkit/hkcategorytypeidentifier/sleepanalysis)
 - **Nutrition** offers name search or barcode scan for product lookup. Confirm the matched brand, product, and size before applying nutrient values to weighed grams. Show daily calories and macros with available micronutrients in details. Offer name search if the barcode returns no match, with missing values shown as unknown. A barcode identifies a product. The provider supplies its nutrition values. USDA FoodData Central is a candidate for name search and branded GTIN/UPC matching. Apple VisionKit is a candidate for scanning on supported iPhones. Evaluate actual shopping-market coverage and matching against real products during integration testing. [FoodData Central API](https://fdc.nal.usda.gov/api-guide/) · [USDA branded foods](https://fdc.nal.usda.gov/faq/) · [Apple VisionKit](https://developer.apple.com/documentation/visionkit/datascannerviewcontroller)
@@ -84,13 +78,13 @@ Include both in the current proposed scope, opt-in per person. Keep them accessi
 Cronometer is a reference for diary groups, custom meals, and one-tap repeating items. GymApp uses its own navigation and screen design. [Cronometer diary groups](https://support.cronometer.com/hc/en-us/articles/360019002571-Mobile-Diary-Groups) · [Custom meals](https://support.cronometer.com/hc/en-us/articles/17687459173908-Create-Custom-Meal) · [Repeating foods](https://support.cronometer.com/hc/en-us/articles/16510562495764-Mobile-Set-Repeating-Foods)
 
 - **Daily view.** Show logged calories and macros against targets, then Breakfast, Lunch, Dinner, and Snacks. Each group offers a direct add action. Selecting a past date shows that day’s entries. Keep detailed micronutrients one step away.
-- **Food entry.** Scan a barcode or search a product name. Display the brand and label serving size with calories, protein, carbs, and fat per serving. Accept the actual weighed grams and show the recalculated portion. A correction is an override for that entry, with provider values preserved. Scale only where a verified gram serving or mass basis exists. If only volume is provided, ask for a label gram weight instead of assuming a conversion.
+- **Food entry.** Scan a barcode or search a product name. Display the brand and label serving size with calories, protein, carbs, and fat per serving. Accept the actual weighed grams and show the recalculated portion. A correction is an override for that entry, with provider values preserved. Keep volume in ml, scale per 100 ml for liquids and never convert ml to grams.
 - **Saved meals.** Give a group of foods a name and save its ingredients and default amounts. On re-log, open an editable copy. Log this Meal saves a snapshot for that date. Update Saved Meal changes the future preset explicitly. One-off meals and individual items use the same diary and totals.
 - **Daily schedules.** Choose a named meal and diary group. Any saved meal can be scheduled daily in any group. A homemade latte in Breakfast is one example. Tap Log to count the default amounts, or Review to change today's portion. The pending meal contributes zero until confirmed. Production needs a start date, pause and skip controls, and duplicate protection keyed by owner, schedule, and local date. Changes do not rewrite older diary entries.
-- **Targets.** Support a fixed calorie target or a maintenance-based target with a deficit. If the maintenance baseline excludes separately tracked exercise, let the user add eligible active energy once. If TDEE already includes that exercise, use TDEE minus the configured deficit. Show the contributing values and energy source. Deduplicate matched Watch/GymApp sessions and use one approved active-energy source per workout. Ignore unrelated Strava copies. Preserve the settings and applied credit used for historical daily totals. Let users enter a protein minimum and carb/fat targets. Example values in the demo illustrate the calculation.
+- **Targets.** Support a fixed calorie target or a maintenance-based target with a deficit. If the maintenance baseline excludes separately tracked exercise, let the user add eligible active energy once. If TDEE already includes that exercise, use TDEE minus the configured deficit. Show the contributing values and energy source. Use daily Health workouts with the overlap rule in HEALTH-004. Preserve the settings and applied credit used for historical daily totals. Let users enter a protein minimum and carb/fat targets. Example values in the demo illustrate the calculation.
 - **Food catalog.** Evaluate USDA FoodData Central as the primary source. It offers generic foods and hundreds of thousands of branded entries with UPC/GTIN information. Evaluate Open Food Facts as a supplemental barcode source if coverage warrants it, including licensing and source attribution. Keep the provider and product identity on each match. Test exact matches on representative grocery products before selecting a source. [USDA FoodData Central API](https://fdc.nal.usda.gov/api-guide/) · [Branded catalog](https://fdc.nal.usda.gov/food-search/?type=Branded) · [Open Food Facts API](https://openfoodfacts.github.io/openfoodfacts-server/api/)
 
-The revised demo includes sample foods, serving verification, target controls, editable templates and daily pending meals. The live product catalog, camera, Health energy import and cross-device persistence remain integration work.
+The revised demo includes sample foods, serving verification, target controls, editable templates and daily pending meals. Verify the Open Food Facts lookup, camera and Health energy import on device. Food stays local.
 
 ## Castle milestones
 

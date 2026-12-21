@@ -36,6 +36,11 @@ final class GymStore {
     }
 
     var owner: Lifter? { data.lifters.first { $0.id == data.owner } }
+    private var selection: UUID?
+    var activeLifter: UUID? {
+        get { data.lifters.first { $0.id == selection }?.id ?? data.owner }
+        set { selection = newValue }
+    }
     var completed: [Workout] { data.workouts.filter { $0.finished != nil } }
     func active(_ lifter: UUID) -> Workout? { data.workouts.first { $0.lifter == lifter && $0.finished == nil } }
     func workout(_ id: UUID) -> Workout? { data.workouts.first { $0.id == id } }
@@ -75,6 +80,13 @@ final class GymStore {
         guard let index = data.workouts.firstIndex(where: { $0.id == id }) else { return false }
         return change { update(&$0.workouts[index]) }
     }
+    func addExercise(_ exercise: Exercise, to id: UUID) -> UUID? {
+        guard let current = workout(id), current.finished == nil,
+              !current.slots.contains(where: { $0.exercise.id == exercise.id }) else { return nil }
+        let slot = TrainingSlot(exercise: exercise)
+        return updateWorkout(id) { $0.slots.append(slot) } ? slot.id : nil
+    }
+
     func diary(on date: Date) -> [DiaryEntry] {
         data.diary.filter { Calendar.current.isDate($0.date, inSameDayAs: date) }
     }

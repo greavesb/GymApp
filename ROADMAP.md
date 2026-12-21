@@ -15,7 +15,18 @@
 | P6 | Explore deeper castle/game mechanics | Deferred until after first release | Unassigned | First-release experience and user feedback |
 | P7 | Implement automatic exercise levels and achievements | Required first-release direction; implementation blocked on scope/architecture | Unassigned | P1a, P3; BENCH-001, BENCH-003 |
 
-## Current handoff — 2026-12-18
+## P10 — iOS fitness update
+
+The iOS contributor owns \`feat/ios/fitness-update\` from 0806bb8. [Draft PR #1](https://github.com/greavesb/GymApp/pull/1) coordinates this update and review. Implementation is ready for iOS build and device acceptance. The historical handoff below describes a different build environment.
+
+- [x] Recorded current scope and navigation, keeping the collaboration and data safeguards.
+- [x] Updated catalog units, kJ fallback, FIT sharing, token refresh, accents, Montserrat, personal tabs, automatic Health reads, percentage macros and eight nutrient rules.
+- [x] Added active workout changes, daily charts, first-sync confirmation, castle snapshot, milestone panel and trophy room. Used the isometric Canvas fallback with motion and Reduce Motion support. The two supplied screenshots and written plan were available. The separate castle brief, barcode examples and RealityKit proof were unavailable.
+- [x] Validated Swift syntax, project registrations, plist formats, whitespace, domain checks, decoding a synthetic 0806bb8 save and sync payload round-trip. FIT integrity, all three sets and 40-minute strength timing decoded correctly in an independent local SDK check. A temporary macOS adaptation type-checked common SwiftUI and Health code without the iPhone camera, UIKit styling and iOS-only modifiers. Offscreen previews showed geometry, with unsupported native controls omitted or represented by placeholders.
+- [ ] Full Xcode is absent here. The simulator build command stopped at xcode-select. On the signing Mac, back up each existing install, run the simulator build in BUILDING.md and check both physical phones with the original app identity. Test largest text, VoiceOver, Reduce Motion, appearance, camera, real food lookup and Health permissions.
+- [ ] Follow BUILDING.md for one household and two test accounts. Verify repeat sync in both directions and owner-only Health and FIT sharing. Check one real Strava upload for type, duration and set visibility. No backend data, secrets or deployments were changed. Review retirement of any old export service separately. Request collaborator review before merging.
+
+## Previous handoff — 2026-12-18
 
 Prepared the six collaboration documents and baseline ignore rules. No app code or technology selection. Initial repository contained only README.md and was clean on main. Documentation is pending review; no remote settings have been changed. Repository privacy, branch protection, and automated secret scanning remain unverified/unconfigured.
 

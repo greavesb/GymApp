@@ -38,8 +38,8 @@ These reflect the initial request. Individual product requirements and the light
 - PLAN-001: Suggest structured approximately 40-minute visits, including exercise, sets, weight/assistance, and reps for each person. Preferred weekly split: one upper-body, one lower-body, and one full-body session. Vary sessions and rotate appropriate accessories as often as week to week. Design the rotation around balanced coverage and measurable progression. Specific programming and timing are proposed in DESIGN.md.
 - PLAN-002: Balance muscle groups across the plan; lower-body work must cover glutes, hamstrings, and quads. Preserve this intent when substituting exercises.
 - PLAN-003: Include squats, dumbbell bench press, pull-ups, triceps dips, and glute bridges every week for each person. Exercise variants and assistance are to be confirmed; an exact anchor exercise must not be falsely marked completed after a different substitute.
-- EXPORT-001: After saving a workout, offer simple Strava export of a weight-training activity with its duration. Use a neutral required activity name and start timestamp; no descriptive caption or photos. Do not send set details, heart rate, or calories to Strava in this minimal scope.
-- HEALTH-001: Integrate with Apple Health for strength-workout duration and active energy/calories where available; make the resulting workout available to Apple's Health/Fitness ecosystem. Distinguish workout duration from Activity-ring credit and sensor-informed calories from phone-only estimates. Feasibility and platform constraints are documented in DESIGN.md; integration is not implemented.
+- EXPORT-001 (superseded by EXPORT-002): After saving a workout, offer simple Strava export of a weight-training activity with its duration. Use a neutral required activity name and start timestamp; no descriptive caption or photos. Do not send set details, heart rate, or calories to Strava in this minimal scope.
+- HEALTH-001: Integrate with Apple Health for strength-workout duration and active energy/calories where available; make the resulting workout available to Apple's Health/Fitness ecosystem. Distinguish workout duration from Activity-ring credit and sensor-informed calories from phone-only estimates. Feasibility and platform constraints are documented in DESIGN.md; device acceptance remains open.
 - HEALTH-002: Support one Watch-wearing and one phone-only user. Confirmed first-version workflow: the Watch wearer starts Apple's native Workout app, and GymApp links the matching Health workout after logging sets. Do not create a duplicate Health workout or energy samples. A custom Watch companion is deferred.
 - HEALTH-003: Keep Health ownership separate from the selected lifter. Either phone may log both people, but Health writes occur on the correct person's own device. External connections and private health-data sharing require per-person authorization.
 - FUTURE-001 (ID retained): Include opt-in Apple Health sleep import in the current scope, with separate per-person permission. Show sleep duration and recent trends.
@@ -55,6 +55,17 @@ These reflect the initial request. Individual product requirements and the light
 - NUTR-005: Let users choose fixed energy targets or targets based on a maintenance/TDEE estimate and a configured deficit. Support optional exercise adjustment with an explicit distinction between a baseline that excludes exercise and a TDEE that already includes it. Never count the same workout twice. Show personalized protein minimums and other macro targets. The user’s examples are configurable values.
 
 
+## Requested iOS revision — current acceptance criteria
+
+The supplied update plan confirms this revision of the existing native app. These criteria supersede conflicting draft examples below. Other proposed defaults remain open.
+
+- UX-002 — Today and Progress share the selected lifter and accent. Castle uses its own palette. Food and Sleep are separate owner-only tabs. Use scalable Montserrat.
+- NUTR-006 — Keep liquids in ml, support kJ-only labels, preserve unknowns and old snapshots. Allow percentage macros totaling 100 and editable minimum, maximum or range rules for all eight nutrients. Show incomplete and unfinished days conservatively.
+- HEALTH-004 — Automatically refresh authorized sleep, linked details and daily workout energy. Prefer non-Strava copies at 60% overlap of the shorter interval. Only credit a baseline excluding exercise.
+- LOG-002 — Allow extra sets and distinct library exercises before finishing. Judge progression on the planned sets. Chart daily volume or bodyweight reps by lifter.
+- GAME-004 — Show the weekly gate and tower requirements, unique earned banners, milestones and nine trophy positions across both lifters and Together. Respect Reduce Motion.
+- EXPORT-002 — Replace API posting with an owner-only FIT file containing strength sets and a separate manual upload step. Preserve household workout sync and local Health identifiers.
+
 ## Scope review — remaining proposed defaults
 
 These defaults are proposals awaiting user review; they do not override confirmed requirements. Approving this section and the checklist below establishes the functional baseline for technology evaluation. Implementation details can then be refined without reopening settled product scope.
@@ -69,7 +80,7 @@ These defaults are proposals awaiting user review; they do not override confirme
 
 ## Proposed interface and integrations
 
-See [DESIGN.md](DESIGN.md) for the three-tab structure, sub-pages, workout flow, draft weekly programming, integration evidence, and remaining decisions. The mockups are design prototypes outside the app repository; their values are synthetic. This proposal does not approve architecture or implement any export.
+See [DESIGN.md](DESIGN.md) for the five-tab structure, sub-pages, workout flow, draft weekly programming, integration evidence, and remaining decisions. The mockups are design prototypes outside the app repository; their values are synthetic. This proposal does not approve architecture or implement any export.
 
 ## Inputs for technology comparison
 
@@ -91,8 +102,8 @@ This groups the confirmed direction into a proposed first-release scope. Core pr
 | Personal progress | Recognize individual weight and rep personal bests | PROG-001 | Core |
 | Automatic exercise levels and achievements | Calculate in-app exercise ratings and unlock achievements; validate source coverage and tier rules | BENCH-001, BENCH-003 | Required direction; coverage/model review pending |
 | Exercise reference | Show a picture or link from the exercise | MEDIA-001 | Core |
-| Minimal interface | Three proposed tabs; focus on quick logging and reveal detail on demand | UX-001 | Required design direction |
-| Strava export | Save then export weight-training activity and duration without caption/photos | EXPORT-001 | Requested for launch |
+| Minimal interface | Five tabs; focus on quick logging and reveal detail on demand | UX-001 | Required design direction |
+| Strava export | Save an owner FIT file with strength sets for manual upload | EXPORT-002 | Requested for launch |
 | Apple Health | Correct-person workout/energy handling and existing Watch-workout linking; validate calories and ring behavior | HEALTH-001–003 | Requested for launch |
 | Nutrition and sleep | Private daily diary with targets, barcode/name lookup, named meals, and confirmed daily schedules. Apple Health sleep and opt-in workout inputs | NUTR-001–005, FUTURE-001, FUTURE-002, WELL-001 | Requested for current scope |
 | Cooperative castle | Show visible built and planned structures, mounted earned banners, next milestones, and a weekly defense celebration | GAME-001, GAME-002, GAME-003, BENCH-003 | First release direction |
@@ -115,7 +126,7 @@ Before scope approval, finalize the applicable acceptance examples, edit/delete 
 - Benchmark achievements: crossing an approved exercise-tier threshold unlocks the associated achievement once for that person; the partner can see it. Duplicate saves and source refreshes do not repeatedly award it. Exact tier mapping and correction rules remain proposed design work.
 
 - Program coverage: the proposed week includes the five required anchor exercises and covers lower-body glutes, hamstrings, and quads. Equipment swaps preserve muscle/movement intent and disclose which anchors remain pending.
-- Strava minimal export: the correct person's saved session produces one WeightTraining activity with its actual duration and neutral title/start time; no caption or photos. Repeated taps do not duplicate it; ambiguous network results require reconciliation.
+- Strava file export — a saved owner session produces a readable FIT file with set details. Warn about linked Watch imports before manual upload.
 - Health ownership: logging person B on person A's phone never writes B's workout into A's Health store. B's device can complete its own pending Health save.
 - Watch linking: associate the existing Watch workout and available active energy with the matching GymApp session; do not write another copy. Unavailable Health readings are not treated as zero or proof of denied read permission.
 - No Watch: save duration and distinguish an approved calorie estimate from sensor-informed energy; missing estimation inputs leave calories unavailable. Do not reuse the partner's energy values.
@@ -159,5 +170,5 @@ Selected first-release slice: one shared castle view, weekly contributions, a sm
 
 - Deeper game mechanics, including interactive battles and elaborate resource management, are deferred by user choice. Later feature details are undecided.
 - A custom Apple Watch companion remains deferred. The initial Watch workflow uses Apple’s Workout app.
-- Strava captions, photos, and detailed set/health uploads are excluded from the requested minimal export.
+- Strava API posting, captions, photos, heart rate and calorie uploads are excluded. FIT files include strength sets.
 - Other proposed exclusions are listed in the scope-review defaults and remain to be agreed. Architecture selection and application implementation are blocked on confirmation of the consolidated functional scope.

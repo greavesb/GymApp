@@ -2,14 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleURLTypes</key>
+    <key>UIAppFonts</key>
     <array>
-        <dict>
-            <key>CFBundleURLName</key>
-            <string>app.gymprogress.gymapp.strava</string>
-            <key>CFBundleURLSchemes</key>
-            <array><string>gymapp</string></array>
-        </dict>
+        <string>Montserrat-Regular.ttf</string>
+        <string>Montserrat-Medium.ttf</string>
+        <string>Montserrat-SemiBold.ttf</string>
+        <string>Montserrat-Bold.ttf</string>
     </array>
 </dict>
 </plist>
