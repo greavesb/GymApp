@@ -15,7 +15,11 @@
 | P6 | Explore deeper castle/game mechanics | Deferred until after first release | Unassigned | First-release experience and user feedback |
 | P7 | Implement automatic exercise levels and achievements | Required first-release direction; implementation blocked on scope/architecture | Unassigned | P1a, P3; BENCH-001, BENCH-003 |
 
-## Current handoff — 2026-12-18
+## P10 — iOS fitness update
+
+Owner is the iOS contributor on `feat/ios/fitness-update` from 0806bb8. In progress. Reserve the Swift target, project, domain checks, integration configuration and shared docs for this task. Scope covers the requested food, Health, workout, export, theme and castle changes. Depends on existing native implementation and workout schema. Device validation requires full Xcode. Coordination and review pending.
+
+## Previous handoff — 2026-12-18
 
 Prepared the six collaboration documents and baseline ignore rules. No app code or technology selection. Initial repository contained only README.md and was clean on main. Documentation is pending review; no remote settings have been changed. Repository privacy, branch protection, and automated secret scanning remain unverified/unconfigured.
 
