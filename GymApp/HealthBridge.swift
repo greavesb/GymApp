@@ -175,7 +175,7 @@ struct WorkoutSummary: View {
                     }
                 }
                 if workout.lifter == store.data.owner {
-                    StravaExportView(workout: workout)
+                    WorkoutShare(workout: workout)
                     Section("Apple Health") {
                         if let healthID = workout.healthID {
                             Label("Health workout linked", systemImage:"checkmark.circle")
@@ -226,6 +226,37 @@ struct WorkoutSummary: View {
             } catch {
                 store.error = error.localizedDescription
             }
+        }
+    }
+}
+
+private struct WorkoutShare: View {
+    let workout: Workout
+    @State private var url: URL?
+    @State private var failed = false
+
+    var body: some View {
+        Section("Strava") {
+            if let url {
+                ShareLink(item: url) { Label("Save or share FIT file", systemImage: "square.and.arrow.up") }
+                Text("Choose Save to Files, then select that file on Strava. Check the signed-in account and existing activities first.")
+                Link("Open Strava upload", destination: URL(string: "https://www.strava.com/upload/select")!)
+            } else if failed {
+                Text("Couldn’t prepare this workout file.")
+            }
+            if workout.healthID != nil {
+                Label("Skip this upload if Strava already imported your Apple Watch workout.", systemImage: "exclamationmark.triangle")
+            }
+        }
+        .task(id: workout.id) {
+            guard let file = WorkoutFile(workout) else { failed = true; return }
+            do {
+                let folder = FileManager.default.temporaryDirectory.appending(path: workout.id.uuidString)
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let path = folder.appending(path: file.name)
+                try file.bytes.write(to: path, options: [.atomic, .completeFileProtection])
+                url = path
+            } catch { failed = true }
         }
     }
 }

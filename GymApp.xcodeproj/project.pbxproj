@@ -18,7 +18,7 @@
 		0000000000000000000000CD /* ProgressCastle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000069 /* ProgressCastle.swift */; };
 		0000000000000000000000CE /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006A /* Settings.swift */; };
 		0000000000000000000000CF /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006B /* Store.swift */; };
-		0000000000000000000000D0 /* Strava.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006C /* Strava.swift */; };
+		0000000000000000000000D0 /* WorkoutFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006C /* WorkoutFile.swift */; };
 		0000000000000000000000D1 /* Training.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006D /* Training.swift */; };
 		0000000000000000000000D2 /* WorkoutSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006E /* WorkoutSync.swift */; };
 /* End PBXBuildFile section */
@@ -37,7 +37,7 @@
 		000000000000000000000069 /* ProgressCastle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressCastle.swift; sourceTree = "<group>"; };
 		00000000000000000000006A /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		00000000000000000000006B /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
-		00000000000000000000006C /* Strava.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Strava.swift; sourceTree = "<group>"; };
+		00000000000000000000006C /* WorkoutFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutFile.swift; sourceTree = "<group>"; };
 		00000000000000000000006D /* Training.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Training.swift; sourceTree = "<group>"; };
 		00000000000000000000006E /* WorkoutSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSync.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -73,7 +73,7 @@
 				000000000000000000000069 /* ProgressCastle.swift */,
 				00000000000000000000006A /* Settings.swift */,
 				00000000000000000000006B /* Store.swift */,
-				00000000000000000000006C /* Strava.swift */,
+				00000000000000000000006C /* WorkoutFile.swift */,
 				00000000000000000000006D /* Training.swift */,
 				00000000000000000000006E /* WorkoutSync.swift */,
 				00000000000000000000002B /* GymApp.entitlements */,
@@ -173,7 +173,7 @@
 				0000000000000000000000CD /* ProgressCastle.swift in Sources */,
 				0000000000000000000000CE /* Settings.swift in Sources */,
 				0000000000000000000000CF /* Store.swift in Sources */,
-				0000000000000000000000D0 /* Strava.swift in Sources */,
+				0000000000000000000000D0 /* WorkoutFile.swift in Sources */,
 				0000000000000000000000D1 /* Training.swift in Sources */,
 				0000000000000000000000D2 /* WorkoutSync.swift in Sources */,
 			);

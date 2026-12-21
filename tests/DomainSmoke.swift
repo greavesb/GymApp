@@ -17,6 +17,11 @@ import Foundation
         let good = SetRecord(pounds:25,reps:12,effort:.appropriate)
         let entry = Workout(lifter:lifter,day:.upper,started:a,finished:a.addingTimeInterval(2400),
                             slots:[.init(exercise:exercise,sets:[good,good,good])])
+        let fit = WorkoutFile(entry)!
+        precondition(fit.bytes[8..<12] == Data(".FIT".utf8) && WorkoutFile.crc(fit.bytes) == 0)
+        if let path = ProcessInfo.processInfo.environment["SYNTHETIC_FIT"] {
+            try fit.bytes.write(to: URL(fileURLWithPath: path))
+        }
         let target = Programming.target(for:exercise,history:[entry],lifter:lifter)
         precondition(target.pounds == 27.5 && target.reps == exercise.lowReps)
         precondition(Programming.target(for:exercise,history:[entry],lifter:friend).pounds == nil)

@@ -197,6 +197,7 @@ struct SyncView: View {
                 else {
                     guard let saved = SyncVault.session(host:host) else { throw SyncProblem.authorization }
                     session = try await api.refresh(saved)
+                    try SyncVault.save(session, host: host)
                 }
                 let members = try await api.members(session)
                 guard members.count == 2, let me = members.first(where:{ $0.user_id == session.user.id }),
@@ -204,7 +205,7 @@ struct SyncView: View {
                       partner.household_id == me.household_id else { throw SyncProblem.memberSetup }
                 if let existing = store.data.syncAccount,
                    existing != host + "/" + session.user.id.uuidString { throw SyncProblem.alreadyPaired }
-                try SyncVault.save(session,host:host)
+                if signIn { try SyncVault.save(session, host: host) }
                 guard store.bindSync(owner:me,partner:partner,host:host) else { return }
                 let all = store.completed
                 let remote = try await api.pull(session)
