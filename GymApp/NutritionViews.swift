@@ -55,7 +55,7 @@ struct NutritionView: View {
                     ForEach(entries.filter { $0.group == group }) { entry in
                         NavigationLink {
                             List(entry.ingredients) { item in
-                                LabeledContent(item.food.name, value: "\(item.grams.formatted()) g")
+                                LabeledContent(item.food.name, value: "\(item.grams.formatted()) \(item.food.portionUnit)")
                             }.navigationTitle(entry.name)
                         } label: {
                             let energy = NutritionMath.totals(entry.ingredients).values.energy
@@ -192,9 +192,10 @@ struct MealEditor: View {
             Section("Ingredients") {
                 ForEach($meal.ingredients) { $ingredient in
                     LabeledContent(ingredient.food.name) {
-                        TextField("Grams", value: $ingredient.grams, format: .number)
+                        TextField(ingredient.food.portionUnit, value: $ingredient.grams, format: .number)
                             .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-                            .accessibilityLabel("Grams of \(ingredient.food.name)")
+                            Text(ingredient.food.portionUnit)
+                            .accessibilityLabel("\(ingredient.food.portionUnit) of \(ingredient.food.name)")
                     }
                 }.onDelete { meal.ingredients.remove(atOffsets: $0) }
                 Button("Add ingredient") { searching = true }
@@ -316,9 +317,16 @@ struct FoodPortionView: View {
                 TextField("Name", text: $food.name)
                 if !food.brand.isEmpty { LabeledContent("Brand", value: food.brand) }
                 Text(food.source).foregroundStyle(.secondary)
+                if food.source == "Manual entry" {
+                    Picker("Unit", selection: $food.unit) {
+                        Text("g").tag(nil as String?)
+                        Text("ml").tag(Optional("ml"))
+                    }
+                }
             }
             Section {
-                TextField("Serving weight (g)", value: $food.gramsPerServing, format: .number).keyboardType(.decimalPad)
+                if food.empty { Text("No nutrition data. Enter it from the label.") }
+                TextField("Serving (\(food.portionUnit))", value: $food.gramsPerServing, format: .number).keyboardType(.decimalPad)
                 ForEach(Nutrients.fields.indices, id:\.self) { index in
                     let (name, unit, key) = Nutrients.fields[index]
                     NumberField("\(name) (\(unit))", value: Binding(get: { food.values[keyPath:key] },
@@ -326,7 +334,7 @@ struct FoodPortionView: View {
                 }
             } header: { Text("Editable values per serving") }
             Section("Portion consumed") {
-                TextField("Grams eaten", value: $grams, format: .number).keyboardType(.decimalPad)
+                TextField("Consumed (\(food.portionUnit))", value: $grams, format: .number).keyboardType(.decimalPad)
                 if valid {
                     let actual = food.values.scaled(by: grams / food.gramsPerServing)
                     ForEach(Nutrients.fields.prefix(4).indices, id:\.self) { index in

@@ -22,6 +22,12 @@ import Foundation
         precondition(Programming.target(for:exercise,history:[entry],lifter:friend).pounds == nil)
         precondition(Programming.target(for:exercise,history:[entry],lifter:lifter,holdIncrease:true).pounds == 25)
         precondition(Programming.weeklyVisits([entry,entry],lifter:lifter,now:a,calendar:calendar) == 1)
+        let drink = #"{"code":"123","product_name":"Test","serving_quantity_unit":"ml","serving_quantity":"250","nutriments":{"energy_100g":418.4,"proteins_serving":"6","sodium_100g":0.05}}"#
+        let liquid = try JSONDecoder().decode(CatalogProduct.self, from: Data(drink.utf8)).food!
+        precondition(liquid.portionUnit == "ml" && liquid.gramsPerServing == 250 && liquid.values.protein == 6)
+        precondition(abs(liquid.values.energy! - 250) < 0.001 && liquid.values.sodium == 125)
+        let empty = try JSONDecoder().decode(CatalogProduct.self, from: Data(#"{"code":"456","product_name":"Test"}"#.utf8))
+        precondition(empty.food!.empty)
         let food = Food(id:"synthetic",name:"Synthetic",gramsPerServing:100,values:.init(energy:100,protein:10))
         let entryA = Ingredient(food:food,grams:150)
         precondition(entryA.nutrients.protein == 15)

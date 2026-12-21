@@ -32,6 +32,10 @@ struct Food: Codable, Identifiable, Hashable {
     var source = "Manual entry"
     var gramsPerServing: Double
     var values: Nutrients
+    // The v1 JSON keys retain their names. Both quantities use this same unit.
+    var unit: String? = nil
+    var portionUnit: String { unit ?? "g" }
+    var empty: Bool { Nutrients.fields.allSatisfy { values[keyPath: $0.2] == nil } }
 }
 struct Ingredient: Codable, Identifiable, Hashable {
     var id = UUID()
@@ -80,5 +84,43 @@ enum NutritionMath {
             result[keyPath:key] = amounts.isEmpty && !ingredients.isEmpty ? nil : amounts.reduce(0, +)
         }
         return (result, incomplete)
+    }
+}
+
+struct CatalogProduct: Decodable {
+    var code: String?
+    var product_name: String?
+    var brands: String?
+    var serving_quantity: DoubleValue?
+    var serving_quantity_unit: String?
+    var product_quantity_unit: String?
+    var nutriments: [String: DoubleValue]?
+    var food: Food? {
+        guard let code, let product_name, !product_name.isEmpty else { return nil }
+        let facts = nutriments ?? [:]
+        let servingUnit = serving_quantity_unit?.lowercased()
+        let liquid = servingUnit == "ml" || (servingUnit != "g" && product_quantity_unit?.lowercased() == "ml")
+        let measured = servingUnit == "g" || servingUnit == "ml" || (liquid && servingUnit == nil)
+        let quantity = measured ? serving_quantity?.number : nil
+        let hasServing = (quantity ?? 0) > 0
+        let amount = hasServing ? (quantity ?? 100) : 100
+        func nutrient(_ prefix: String, multiplier: Double = 1) -> Double? {
+            if hasServing, let direct = facts[prefix + "_serving"]?.number { return direct * multiplier }
+            return facts[prefix + "_100g"]?.number.map { $0 * amount / 100 * multiplier }
+        }
+        let kcal = nutrient("energy-kcal") ?? nutrient("energy", multiplier: 1 / 4.184)
+        return Food(id: "off:" + code, name: product_name, brand: brands ?? "", source: "Open Food Facts",
+                    gramsPerServing: amount, values: .init(energy: kcal, protein: nutrient("proteins"),
+            carbohydrates: nutrient("carbohydrates"), fat: nutrient("fat"), fiber: nutrient("fiber"),
+            calcium: nutrient("calcium", multiplier: 1000), iron: nutrient("iron", multiplier: 1000),
+            sodium: nutrient("sodium", multiplier: 1000)), unit: liquid ? "ml" : nil)
+    }
+}
+struct DoubleValue: Decodable {
+    var number: Double?
+    init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer()
+        let raw = (try? value.decode(Double.self)) ?? (try? value.decode(String.self)).flatMap(Double.init)
+        number = raw.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
     }
 }
