@@ -191,7 +191,7 @@ struct WorkoutSummary: View {
                         if workout.healthID != nil {
                             Label("Health workout linked", systemImage:"checkmark.circle")
                             if let details, details.calories != nil || details.averageHeartRate != nil {
-                                LabeledContent("Active energy", value: details.calories.map { "\($0.formatted(.number.precision(.fractionLength(0)))) kcal" } ?? "Unavailable")
+                                LabeledContent("Active energy", value: details.calories.map { "\(NutrientFormat.text($0, "Calories")) kcal" } ?? "Unavailable")
                                 LabeledContent("Average heart rate", value: details.averageHeartRate.map { "\($0.formatted(.number.precision(.fractionLength(0)))) bpm" } ?? "Unavailable")
                             } else {
                                 Text("No data. Check Health permissions.")

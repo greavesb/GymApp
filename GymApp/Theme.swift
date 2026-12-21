@@ -60,3 +60,9 @@ extension Font {
         return .custom("Montserrat-" + face, size: size, relativeTo: style)
     }
 }
+
+extension Theme {
+    static let onTarget = Color.green
+    static let caution = Color.yellow
+    static let outside = Color.red
+}

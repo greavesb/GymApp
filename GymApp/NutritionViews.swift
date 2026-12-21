@@ -18,13 +18,12 @@ struct NutritionView: View {
                 DatePicker("Diary date", selection: $date, in: ...Date.now, displayedComponents: .date)
             }
             Section {
-                target("Calories", totals.values.energy, goals.energy(activeEnergy: activeEnergy), "kcal", totals.incomplete)
-                target("Protein minimum", totals.values.protein, goals.protein, "g", totals.incomplete, base: "Protein")
-                target("Carbs", totals.values.carbohydrates, goals.carbohydrates, "g", totals.incomplete)
-                target("Fat", totals.values.fat, goals.fat, "g", totals.incomplete)
+                ForEach(0..<4, id: \.self) { i in
+                    nutrient(i, totals)
+                }
                 if let activeEnergy {
                     let included = goals.addExercise && goals.fixedCalories == nil
-                    Text("\(activeEnergy.formatted(.number.precision(.fractionLength(0)))) kcal from Health workouts · \(included ? "Added to target" : "Excluded from target")")
+                    Text("\(NutrientFormat.text(activeEnergy, "Calories")) kcal from Health workouts · \(included ? "Added to target" : "Excluded from target")")
                         .font(.app(.footnote)).foregroundStyle(.secondary)
                 } else if energyDate == date {
                     Text("No data. Check Health permissions.").font(.app(.footnote))
@@ -39,12 +38,11 @@ struct NutritionView: View {
                         }
                     }
                 ))
-                NavigationLink("Edit targets") { NutritionTargetsView(initial: goals) }
+                NavigationLink("Edit targets") { NutritionTargetsView(initial: goals, energy: activeEnergy) }
                 NavigationLink("Nutrient details") {
                     List {
                         ForEach(Nutrients.fields.indices, id: \.self) { index in
-                            let (name, unit, field) = Nutrients.fields[index]
-                            target(name, totals.values[keyPath:field], nil, unit, totals.incomplete)
+                            nutrient(index, totals)
                         }
                     }.navigationTitle("Nutrients")
                 }
@@ -54,11 +52,11 @@ struct NutritionView: View {
                     ForEach(entries.filter { $0.group == group }) { entry in
                         NavigationLink {
                             List(entry.ingredients) { item in
-                                LabeledContent(item.food.name, value: "\(item.grams.formatted()) \(item.food.portionUnit)")
+                                LabeledContent(item.food.name, value: "\(NutrientFormat.text(item.grams, "")) \(item.food.portionUnit)")
                             }.navigationTitle(entry.name)
                         } label: {
                             let energy = NutritionMath.totals(entry.ingredients).values.energy
-                            LabeledContent(entry.name, value: energy.map { "\($0.formatted(.number.precision(.fractionLength(0)))) kcal" } ?? "—")
+                            LabeledContent(entry.name, value: energy.map { "\(NutrientFormat.text($0, "Calories")) kcal" } ?? "—")
                         }.swipeActions {
                             Button("Remove", role: .destructive) { store.change { $0.diary.removeAll { $0.id == entry.id } } }
                         }
@@ -97,67 +95,33 @@ struct NutritionView: View {
             energyDate = selected
         }
     }
-    @ViewBuilder
-    func target(_ label: String, _ value: Double?, _ target: Double?, _ unit: String, _ incomplete: Set<String>, base: String? = nil) -> some View {
-        VStack(alignment:.leading, spacing: 7) {
-            let formatted = value.map { "\($0.formatted(.number.precision(.fractionLength(0...1))))" } ?? "—"
-            LabeledContent(label, value: formatted + (target.map { " / \($0.formatted())" } ?? "") + " " + unit)
+    private func nutrient(_ index: Int, _ totals: (values: Nutrients, incomplete: Set<String>)) -> some View {
+        let (name, unit, key) = Nutrients.fields[index]
+        let value = totals.values[keyPath: key]
+        let goals = store.data.goals
+        let target = goals.targets(activeEnergy: activeEnergy)[keyPath: key]
+        let missing = totals.incomplete.contains(name)
+        let complete = store.data.completedFoodDays?.contains { Calendar.current.isDate($0, inSameDayAs: date) } == true
+        let rule = goals.rule(name)
+        let status = rule.status(value: value, goal: target, complete: complete, missing: missing)
+        let amount = value.map { (missing ? "At least " : "") + NutrientFormat.text($0, name) } ?? "Unknown"
+        let accent: Theme = index == 1 ? .rose : index == 2 ? .teal : .brass
+        return VStack(alignment: .leading, spacing: 7) {
+            LabeledContent(name, value: amount + (target.map { " / " + NutrientFormat.text($0, name) } ?? "") + " " + unit)
             if let value, let target, target > 0 {
-                ProgressView(value: min(1, value / target)).accessibilityLabel(label)
+                ProgressView(value: min(1, value / target)).tint(accent.color).accessibilityLabel(name)
             }
-            if incomplete.contains(base ?? label) {
-                Text("Some entries have no value").font(.app(.caption)).foregroundStyle(.secondary)
-            }
+            Group {
+                switch status {
+                case .green: Label("On target", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.onTarget)
+                case .yellow: Label("Outside target", systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.caution)
+                case .red: Label("Outside limits", systemImage: "xmark.octagon.fill").foregroundStyle(Theme.outside)
+                case .remaining(let gap): Label("\(NutrientFormat.text(gap, name)) \(unit) to go", systemImage: "clock")
+                case .neutral: EmptyView()
+                }
+                if missing { Text("Some entries have no value").foregroundStyle(.secondary) }
+            }.font(.app(.caption))
         }.padding(.vertical, 3)
-    }
-}
-
-struct NutritionTargetsView: View {
-    @Environment(GymStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    @State var initial: NutritionGoals
-    @State private var adjusted = false
-    var body: some View {
-        Form {
-            Section("Calories") {
-                Toggle("Use maintenance estimate", isOn: $adjusted)
-                if adjusted {
-                    NumberField("Maintenance (kcal)", value: $initial.maintenance)
-                    TextField("Deficit (kcal)", value: $initial.deficit, format: .number).keyboardType(.decimalPad)
-                    Toggle("Add exercise energy", isOn: $initial.addExercise)
-                    Text("Enable only when your maintenance estimate excludes that exercise.").font(.app(.footnote))
-                } else { NumberField("Daily target (kcal)", value: $initial.fixedCalories) }
-            }
-            Section("Macros") {
-                NumberField("Protein minimum (g)", value: $initial.protein)
-                NumberField("Carb target (g)", value: $initial.carbohydrates)
-                NumberField("Fat target (g)", value: $initial.fat)
-            }
-            Button("Save targets") {
-                var goals = initial
-                if adjusted {
-                    guard initial.deficit.isFinite, initial.deficit >= 0, let maintenance = initial.maintenance,
-                          maintenance > initial.deficit else { store.error = "Enter maintenance above the deficit."; return }
-                    goals.fixedCalories = nil
-                } else { goals.addExercise = false }
-                if store.change({ $0.goals = goals }) { dismiss() }
-            }
-        }.navigationTitle("Daily targets").onAppear { adjusted = initial.fixedCalories == nil && initial.maintenance != nil }
-    }
-}
-
-struct NumberField: View {
-    let label: String
-    @Binding var value: Double?
-    @State private var input = ""
-    init(_ label: String, value: Binding<Double?>) { self.label = label; _value = value }
-    var body: some View {
-        TextField(label, text: $input).keyboardType(.decimalPad)
-            .onAppear { input = value?.formatted(.number.grouping(.never)) ?? "" }
-            .onChange(of: input) {
-                let d = Double(input.replacingOccurrences(of:",", with:"."))
-                value = d.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
-            }
     }
 }
 
@@ -204,16 +168,11 @@ struct MealEditor: View {
             }
             Section("Ingredients") {
                 ForEach($meal.ingredients) { $ingredient in
-                    LabeledContent(ingredient.food.name) {
-                        TextField(ingredient.food.portionUnit, value: $ingredient.grams, format: .number)
-                            .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-                            Text(ingredient.food.portionUnit)
-                            .accessibilityLabel("\(ingredient.food.portionUnit) of \(ingredient.food.name)")
-                    }
+                    NumberField("\(ingredient.food.name) (\(ingredient.food.portionUnit))", value: $ingredient.grams)
                 }.onDelete { meal.ingredients.remove(atOffsets: $0) }
                 Button("Add ingredient") { searching = true }
                 if let kcal = totals.values.energy {
-                    Text("\(kcal.formatted(.number.precision(.fractionLength(0)))) kcal" +
+                    Text("\(NutrientFormat.text(kcal, "Calories")) kcal" +
                          (totals.incomplete.contains("Calories") ? " from known values" : ""))
                 }
             }
@@ -339,20 +298,20 @@ struct FoodPortionView: View {
             }
             Section {
                 if food.empty { Text("No nutrition data. Enter it from the label.") }
-                TextField("Serving (\(food.portionUnit))", value: $food.gramsPerServing, format: .number).keyboardType(.decimalPad)
+                NumberField("Serving (\(food.portionUnit))", value: $food.gramsPerServing)
                 ForEach(Nutrients.fields.indices, id:\.self) { index in
                     let (name, unit, key) = Nutrients.fields[index]
                     NumberField("\(name) (\(unit))", value: Binding(get: { food.values[keyPath:key] },
-                                                                   set: { food.values[keyPath:key] = $0 }))
+                                                                   set: { food.values[keyPath:key] = $0 }), nutrient: name)
                 }
             } header: { Text("Editable values per serving") }
             Section("Portion consumed") {
-                TextField("Consumed (\(food.portionUnit))", value: $grams, format: .number).keyboardType(.decimalPad)
+                NumberField("Consumed (\(food.portionUnit))", value: $grams)
                 if valid {
                     let actual = food.values.scaled(by: grams / food.gramsPerServing)
                     ForEach(Nutrients.fields.prefix(4).indices, id:\.self) { index in
                         let (name, unit, key) = Nutrients.fields[index]
-                        LabeledContent(name, value: actual[keyPath:key].map { "\($0.formatted(.number.precision(.fractionLength(0...1)))) \(unit)" } ?? "Unknown")
+                        LabeledContent(name, value: actual[keyPath:key].map { "\(NutrientFormat.text($0, name)) \(unit)" } ?? "Unknown")
                     }
                 }
                 Button("Save portion") { if valid { save(.init(food: food, grams: grams)) } }.disabled(!valid)

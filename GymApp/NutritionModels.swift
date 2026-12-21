@@ -67,6 +67,35 @@ struct NutritionGoals: Codable {
     var protein: Double? = nil
     var carbohydrates: Double? = nil
     var fat: Double? = nil
+    var proteinPercent: Double?
+    var carbPercent: Double?
+    var fatPercent: Double?
+    var rules: [String: NutrientRule]?
+
+    var validPercentages: Bool {
+        guard let p = proteinPercent, let c = carbPercent, let f = fatPercent else { return false }
+        return [p,c,f].allSatisfy { (0...100).contains($0) } && abs(p + c + f - 100) < 0.000001
+    }
+
+    func targets(activeEnergy: Double?) -> Nutrients {
+        let calories = energy(activeEnergy: activeEnergy)
+        var result = Nutrients(energy: calories, protein: protein, carbohydrates: carbohydrates, fat: fat)
+        if let p = proteinPercent, let c = carbPercent, let f = fatPercent {
+            result.protein = calories.map { $0 * p / 400 }
+            result.carbohydrates = calories.map { $0 * c / 400 }
+            result.fat = calories.map { $0 * f / 900 }
+        }
+        for (name, _, field) in Nutrients.fields.dropFirst(4) {
+            result[keyPath: field] = rules?[name]?.target
+        }
+        return result
+    }
+
+    func rule(_ name: String) -> NutrientRule {
+        rules?[name] ?? NutrientRule(kind: name == "Protein" || name == "Fiber" ? .minimum :
+                                        name == "Sodium" ? .maximum : .range)
+    }
+
     func energy(activeEnergy: Double?) -> Double? {
         if let fixedCalories { return fixedCalories }
         guard let maintenance else { return nil }
@@ -147,5 +176,48 @@ struct WorkoutEnergy {
         }
         let amounts = unique.compactMap(\.kcal)
         return amounts.isEmpty ? nil : amounts.reduce(0, +)
+    }
+}
+
+enum NutrientFormat {
+    static func text(_ value: Double, _ label: String) -> String {
+        let decimals: ClosedRange<Int>
+        switch label {
+        case "Calories", "Calcium", "Sodium": decimals = 0...0
+        case "Iron": decimals = 1...1
+        default: decimals = 0...1
+        }
+        return value.formatted(.number.grouping(.never).precision(.fractionLength(decimals)))
+    }
+}
+
+struct NutrientRule: Codable {
+    enum Kind: String, Codable, CaseIterable { case minimum, maximum, range }
+    enum Status: Equatable { case neutral, remaining(Double), green, yellow, red }
+
+    var kind: Kind?
+    var target: Double?
+    var green: Double?
+    var yellow: Double?
+    var mode: Kind { kind ?? .range }
+    var good: Double { green ?? (mode == .range ? 10 : 100) }
+    var warning: Double { yellow ?? (mode == .range ? 20 : mode == .minimum ? 75 : 115) }
+    var valid: Bool {
+        good >= 0 && warning >= 0 && (mode == .minimum ? warning <= good : good <= warning)
+    }
+
+    func status(value: Double?, goal: Double?, complete: Bool, missing: Bool) -> Status {
+        guard let value, let goal, goal > 0 else { return .neutral }
+        let lower = goal * (mode == .range ? 100 - good : good) / 100
+        let upper = goal * (mode == .range ? 100 + good : good) / 100
+        if mode != .minimum && value > upper {
+            return value <= goal * (mode == .range ? 100 + warning : warning) / 100 ? .yellow : .red
+        }
+        if missing { return .neutral }
+        if mode != .maximum && value < lower {
+            if !complete { return .remaining(max(0, goal - value)) }
+            return value >= goal * (mode == .range ? 100 - warning : warning) / 100 ? .yellow : .red
+        }
+        return .green
     }
 }

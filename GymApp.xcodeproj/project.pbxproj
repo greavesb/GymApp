@@ -27,6 +27,7 @@
 		000000000000000000000309 /* Fonts/Montserrat-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000209 /* Fonts/Montserrat-Regular.ttf */; };
 		00000000000000000000030A /* Fonts/Montserrat-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020A /* Fonts/Montserrat-SemiBold.ttf */; };
 		00000000000000000000030B /* Fonts/OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020B /* Fonts/OFL.txt */; };
+		000000000000000000000306 /* NutritionTargets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000206 /* NutritionTargets.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -52,6 +53,7 @@
 		000000000000000000000209 /* Fonts/Montserrat-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Fonts/Montserrat-Regular.ttf"; sourceTree = "<group>"; };
 		00000000000000000000020A /* Fonts/Montserrat-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Fonts/Montserrat-SemiBold.ttf"; sourceTree = "<group>"; };
 		00000000000000000000020B /* Fonts/OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Fonts/OFL.txt"; sourceTree = "<group>"; };
+		000000000000000000000206 /* NutritionTargets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NutritionTargets.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -83,6 +85,7 @@
 				000000000000000000000209 /* Fonts/Montserrat-Regular.ttf */,
 				00000000000000000000020A /* Fonts/Montserrat-SemiBold.ttf */,
 				00000000000000000000020B /* Fonts/OFL.txt */,
+				000000000000000000000206 /* NutritionTargets.swift */,
 				000000000000000000000064 /* FoodLookup.swift */,
 				000000000000000000000065 /* GymApp.swift */,
 				000000000000000000000066 /* HealthBridge.swift */,
@@ -188,6 +191,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				000000000000000000000306 /* NutritionTargets.swift in Sources */,
 				000000000000000000000300 /* Theme.swift in Sources */,
 				0000000000000000000000C8 /* FoodLookup.swift in Sources */,
 				0000000000000000000000C9 /* GymApp.swift in Sources */,
