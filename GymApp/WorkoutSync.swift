@@ -1,6 +1,8 @@
 import Foundation
 import Security
+#if canImport(UIKit)
 import SwiftUI
+#endif
 
 struct SyncConfiguration {
     let root: URL
@@ -145,12 +147,21 @@ enum SyncVault {
     static func clear(host: String) { SecItemDelete(query(host) as CFDictionary) }
 }
 
+#if canImport(UIKit)
 struct SyncView: View {
     @Environment(GymStore.self) private var store
     @AppStorage("sync.project") private var project = ""
     @AppStorage("sync.publicKey") private var publicKey = ""
     @State private var email = ""
     @State private var password = ""
+    private struct Pairing {
+        let api: SyncAPI
+        let session: SyncSession
+        let me: SyncAPI.Member
+        let partner: SyncAPI.Member
+        let host: String
+    }
+    @State private var pairing: Pairing?
     @State private var busy = false
     @State private var status = ""
     var body: some View {
@@ -176,7 +187,26 @@ struct SyncView: View {
                 if busy { ProgressView() }
                 Text(status.isEmpty ? "Sync shares completed workout sets and session times with the invited household. Nutrition and Apple Health stay local." : status)
             }
-        }.navigationTitle("Workout sync")
+        }
+        .navigationTitle("Workout sync")
+        .disabled(busy)
+        .alert("Pair this phone?", isPresented: Binding(get: { pairing != nil }, set: {
+            if !$0 { pairing = nil }
+        }), presenting: pairing) { pair in
+            Button("Pair and sync") {
+                busy = true
+                Task {
+                    defer { busy = false }
+                    do { try await sync(pair) }
+                    catch { status = error.localizedDescription }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { pair in
+            let owner = store.owner?.name ?? "Owner"
+            let other = store.data.lifters.first { $0.id != store.data.owner }?.name ?? "Partner"
+            Text("This phone’s owner \(owner) will use \(pair.me.display_name). \(other) will use \(pair.partner.display_name). All finished workouts will be shared. Signing out won’t undo this pairing.")
+        }
     }
     private var config: SyncConfiguration? {
         SyncConfiguration(host: project.trimmingCharacters(in:.whitespacesAndNewlines),
@@ -205,23 +235,34 @@ struct SyncView: View {
                       partner.household_id == me.household_id else { throw SyncProblem.memberSetup }
                 if let existing = store.data.syncAccount,
                    existing != host + "/" + session.user.id.uuidString { throw SyncProblem.alreadyPaired }
-                if signIn { try SyncVault.save(session, host: host) }
-                guard store.bindSync(owner:me,partner:partner,host:host) else { return }
-                let all = store.completed
-                let remote = try await api.pull(session)
-                let ids = Set(remote.map(\.id))
-                let pending = all.filter { !ids.contains($0.id) }.compactMap { SyncAPI.Remote(workout:$0,household:me.household_id) }
-                try await api.push(pending,session:session)
-                guard store.mergeSynced(remote.map(\.session)) else { return }
-                status = "Workouts synced."
+                let pair = Pairing(api: api, session: session, me: me, partner: partner, host: host)
+                if store.data.syncAccount == nil { pairing = pair }
+                else { try await sync(pair) }
             } catch { status = error.localizedDescription }
         }
     }
+
+    private func sync(_ pair: Pairing) async throws {
+        try SyncVault.save(pair.session, host: pair.host)
+        guard store.bindSync(owner: pair.me, partner: pair.partner, host: pair.host) else {
+            throw SyncProblem.memberSetup
+        }
+        let remote = try await pair.api.pull(pair.session)
+        let ids = Set(remote.map(\.id))
+        let pending = store.completed.filter { !ids.contains($0.id) }.compactMap {
+            SyncAPI.Remote(workout: $0, household: pair.me.household_id)
+        }
+        try await pair.api.push(pending, session: pair.session)
+        guard store.mergeSynced(remote.map(\.session)) else { return }
+        status = "Workouts synced."
+    }
 }
+
+#endif
 
 extension GymStore {
     func bindSync(owner: SyncAPI.Member, partner: SyncAPI.Member, host: String) -> Bool {
-        if data.syncAccount != nil { return true }
+        if let account = data.syncAccount { return account == host + "/" + owner.user_id.uuidString }
         guard let previousOwner = self.owner,
               let previousPartner = data.lifters.first(where:{ $0.id != previousOwner.id }) else { return false }
         return change { data in

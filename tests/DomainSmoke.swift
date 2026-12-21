@@ -69,6 +69,15 @@ import Foundation
         let separate = WorkoutEnergy(interval: .init(start: a.addingTimeInterval(41), duration: 100), kcal: 45, strava: false)
         precondition(WorkoutEnergy.total([copy, watch]) == 73 && WorkoutEnergy.total([watch, separate]) == 118)
         precondition(WorkoutEnergy.total([]) == nil)
+        if let path = ProcessInfo.processInfo.environment["LEGACY_FIXTURE"] {
+            let legacy = GymStore(file: URL(fileURLWithPath: path))
+            precondition(legacy.error == nil && legacy.owner?.name == "Test" && legacy.owner?.theme == nil)
+            precondition(legacy.active(legacy.owner!.id)?.slots.first?.exercise.id == "db-bench")
+            let oldFood = legacy.data.diary.first?.ingredients.first?.food
+            precondition(oldFood?.portionUnit == "g" && oldFood?.values.protein == 2.75)
+            precondition(legacy.data.goals.protein == 110 && legacy.data.goals.rules == nil)
+            print("Passed v1 save compatibility.")
+        }
         let file = FileManager.default.temporaryDirectory.appending(path:"gymapp-smoke-" + UUID().uuidString + ".json")
         defer { try? FileManager.default.removeItem(at:file) }
         let store = GymStore(file:file)
@@ -88,7 +97,54 @@ import Foundation
         precondition(resumed.log(recurring,on:.now,scheduled:true))
         precondition(!resumed.log(recurring,on:.now,scheduled:true))
         precondition(resumed.pendingMeals(on:.now).isEmpty && resumed.diary(on:.now).count == 1)
+        #if EXTENDED
+        try checkCastleAndSync(entry, friend: friend, store: resumed)
+        #endif
         print("Passed persistence, active session resume and recurring meal deduplication.")
         print("Passed weekly variety, five anchors, coverage, distinct lifter targets, overload, attendance, servings, unknown nutrients and exercise credit.")
     }
 }
+
+#if EXTENDED
+@MainActor private func checkCastleAndSync(_ entry: Workout, friend: UUID, store: GymStore) throws {
+    let household = UUID()
+    let member = SyncAPI.Member(user_id: entry.lifter, household_id: household, display_name: "Test owner")
+    let partner = SyncAPI.Member(user_id: friend, household_id: household, display_name: "Test partner")
+    precondition(store.bindSync(owner: member, partner: partner, host: "example.invalid"))
+    precondition(store.owner?.id == entry.lifter && store.active(entry.lifter) != nil)
+    var linked = entry
+    linked.healthID = UUID()
+    linked.slots[0].exercise.sets = 4
+    let row = SyncAPI.Remote(workout: linked, household: household)!
+    let bytes = try JSONEncoder().encode(row)
+    let restored = try JSONDecoder().decode(SyncAPI.Remote.self, from: bytes)
+    precondition(restored.session.healthID == nil && restored.session.slots[0].exercise.sets == 4)
+    precondition(restored.session.id == linked.id && restored.session.logged == linked.logged)
+    for _ in 0..<2 { precondition(store.mergeSynced([restored.session])) }
+    precondition(store.completed.count == 1 && store.addExercise(Programming.exercises[5], to: linked.id) == nil)
+
+    var state = store.data
+    state.workouts = []
+    let now = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 12))!
+    for lifter in state.lifters {
+        for day in 0..<4 {
+            var workout = entry
+            workout.id = UUID()
+            workout.lifter = lifter.id
+            workout.finished = Calendar.current.date(byAdding: .day, value: -day, to: now)
+            state.workouts.append(workout)
+        }
+    }
+    state.earnedExerciseBanners = ["old","new"].map {
+        ExerciseBanner(id: $0, exercise: "Barbell squat", lifter: member.display_name, tier: "Novice")
+    }
+    let castle = CastleSnapshot(data: state, now: now)
+    precondition(castle.visits == 6 && castle.defended && castle.people.first?.banners.count == 1)
+    precondition(castle.canBuild(.gate) && !castle.canBuild(.tower))
+    state.upgrades.insert("gate")
+    let built = CastleSnapshot(data: state, now: now)
+    precondition(built.canBuild(.tower) && built.zones.flatMap(\.trophies).count == 9)
+    precondition(built.zones[0].count == 2 && built.zones[1].count == 1 && built.zones[2].count == 2)
+    print("Passed first pairing, private Health ID removal, workout round-trip, repeated merge, castle and trophies.")
+}
+#endif
