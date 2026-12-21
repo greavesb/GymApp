@@ -15,11 +15,7 @@ enum Theme: String, CaseIterable {
     }
     var color: Color {
         let (light, dark) = pair
-        return Color(uiColor: UIColor { traits in
-            let rgb = traits.userInterfaceStyle == .dark ? dark : light
-            return UIColor(red: CGFloat(rgb >> 16) / 255, green: CGFloat(rgb >> 8 & 255) / 255,
-                           blue: CGFloat(rgb & 255) / 255, alpha: 1)
-        })
+        return Self.adaptive(light, dark)
     }
 
     @MainActor static func configureBars() {
@@ -62,9 +58,17 @@ extension Font {
 }
 
 extension Theme {
-    static let onTarget = Color.green
-    static let caution = Color.yellow
-    static let outside = Color.red
+    static let onTarget = adaptive(0x247337, 0x77DA89)
+    static let caution = adaptive(0x836000, 0xFFDB58)
+    static let outside = adaptive(0xBB252D, 0xFF8686)
+
+    private static func adaptive(_ light: Int, _ dark: Int) -> Color {
+        Color(uiColor: UIColor { traits in
+            let rgb = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat(rgb >> 16) / 255, green: CGFloat(rgb >> 8 & 255) / 255,
+                           blue: CGFloat(rgb & 255) / 255, alpha: 1)
+        })
+    }
 }
 
 enum CastlePalette {

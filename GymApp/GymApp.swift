@@ -17,7 +17,6 @@ struct RootView: View {
     @State private var tab = 0
     @Environment(GymStore.self) private var store
     var body: some View {
-        @Bindable var store = store
         Group {
             if let owner = store.owner {
                 let active = store.data.lifters.first { $0.id == store.activeLifter } ?? owner

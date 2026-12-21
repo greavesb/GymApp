@@ -185,7 +185,7 @@ struct SyncView: View {
             }
             Section {
                 if busy { ProgressView() }
-                Text(status.isEmpty ? "Sync shares completed workout sets and session times with the invited household. Nutrition and Apple Health stay local." : status)
+                Text(status.isEmpty ? "Manually sync finished workouts on the recording phone, then the other phone. Profiles, castle builds, nutrition and Apple Health stay local." : status)
             }
         }
         .navigationTitle("Workout sync")
