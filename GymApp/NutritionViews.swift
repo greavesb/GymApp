@@ -21,7 +21,7 @@ struct NutritionView: View {
                 if goals.addExercise && goals.fixedCalories == nil {
                     if let activeEnergy {
                         Text("Includes \(activeEnergy.formatted(.number.precision(.fractionLength(0)))) kcal from linked workouts.")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.app(.footnote)).foregroundStyle(.secondary)
                     }
                     Button("Read linked workout energy from Health") {
                         Task {
@@ -66,8 +66,8 @@ struct NutritionView: View {
                     }
                     ForEach(store.pendingMeals(on:date).filter { $0.group == group }) { meal in
                         VStack(alignment:.leading, spacing: 10) {
-                            Text(meal.name).font(.headline)
-                            Text("Scheduled").font(.caption).foregroundStyle(.secondary)
+                            Text(meal.name).font(.app(.headline))
+                            Text("Scheduled").font(.app(.caption)).foregroundStyle(.secondary)
                             HStack {
                                 Button("Log") { store.log(meal, on: date, scheduled: true) }.buttonStyle(.borderedProminent)
                                 NavigationLink("Review") { MealEditor(meal: meal, date: date, scheduled: true) }
@@ -93,7 +93,7 @@ struct NutritionView: View {
                 ProgressView(value: min(1, value / target)).accessibilityLabel(label)
             }
             if incomplete.contains(base ?? label) {
-                Text("Some entries have no value").font(.caption).foregroundStyle(.secondary)
+                Text("Some entries have no value").font(.app(.caption)).foregroundStyle(.secondary)
             }
         }.padding(.vertical, 3)
     }
@@ -112,7 +112,7 @@ struct NutritionTargetsView: View {
                     NumberField("Maintenance (kcal)", value: $initial.maintenance)
                     TextField("Deficit (kcal)", value: $initial.deficit, format: .number).keyboardType(.decimalPad)
                     Toggle("Add exercise energy", isOn: $initial.addExercise)
-                    Text("Enable only when your maintenance estimate excludes that exercise.").font(.footnote)
+                    Text("Enable only when your maintenance estimate excludes that exercise.").font(.app(.footnote))
                 } else { NumberField("Daily target (kcal)", value: $initial.fixedCalories) }
             }
             Section("Macros") {
@@ -260,7 +260,7 @@ struct FoodSearchView: View {
                 }
             }
             if loading { ProgressView("Finding foods") }
-            if let message { Text(message).font(.footnote) }
+            if let message { Text(message).font(.app(.footnote)) }
             ForEach(foods) { food in
                 Button {
                     choice = food
@@ -268,7 +268,7 @@ struct FoodSearchView: View {
                     VStack(alignment:.leading) {
                         Text(food.name)
                         Text([food.brand, food.source].filter { !$0.isEmpty }.joined(separator:" · "))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.app(.caption)).foregroundStyle(.secondary)
                     }
                 }
             }

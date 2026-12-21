@@ -36,6 +36,11 @@ final class GymStore {
     }
 
     var owner: Lifter? { data.lifters.first { $0.id == data.owner } }
+    private var selection: UUID?
+    var activeLifter: UUID? {
+        get { data.lifters.first { $0.id == selection }?.id ?? data.owner }
+        set { selection = newValue }
+    }
     var completed: [Workout] { data.workouts.filter { $0.finished != nil } }
     func active(_ lifter: UUID) -> Workout? { data.workouts.first { $0.lifter == lifter && $0.finished == nil } }
     func workout(_ id: UUID) -> Workout? { data.workouts.first { $0.id == id } }

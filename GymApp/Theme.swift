@@ -1,0 +1,62 @@
+import SwiftUI
+import UIKit
+
+enum Theme: String, CaseIterable {
+    case plum, green, brass, rose, teal
+
+    private var pair: (Int, Int) {
+        switch self {
+        case .plum: (0x6B3D7A, 0xC39BD3)
+        case .green: (0x2F6B4F, 0x8FD0AC)
+        case .brass: (0x80602A, 0xE3C27E)
+        case .rose: (0x9C4A61, 0xE39AAA)
+        case .teal: (0x2A6A70, 0x8CCDD2)
+        }
+    }
+    var color: Color {
+        let (light, dark) = pair
+        return Color(uiColor: UIColor { traits in
+            let rgb = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat(rgb >> 16) / 255, green: CGFloat(rgb >> 8 & 255) / 255,
+                           blue: CGFloat(rgb & 255) / 255, alpha: 1)
+        })
+    }
+
+    @MainActor static func configureBars() {
+        func title(_ weight: String, _ size: CGFloat, _ style: UIFont.TextStyle) -> [NSAttributedString.Key: Any] {
+            guard let font = UIFont(name: "Montserrat-" + weight, size: size) else { return [:] }
+            return [.font: UIFontMetrics(forTextStyle: style).scaledFont(for: font)]
+        }
+        UINavigationBar.appearance().titleTextAttributes = title("SemiBold", 17, .headline)
+        UINavigationBar.appearance().largeTitleTextAttributes = title("Bold", 34, .largeTitle)
+        for state: UIControl.State in [.normal, .selected] {
+            UITabBarItem.appearance().setTitleTextAttributes(title("Medium", 10, .caption2), for: state)
+        }
+    }
+}
+
+extension Lifter {
+    var accent: Color {
+        let fallback: Theme = name.caseInsensitiveCompare("Ben") == .orderedSame ? .green : .plum
+        return (theme.flatMap(Theme.init(rawValue:)) ?? fallback).color
+    }
+}
+
+extension Font {
+    static func app(_ style: TextStyle = .body) -> Font {
+        let face: String
+        let size: CGFloat
+        switch style {
+        case .largeTitle: (face, size) = ("Bold", 34)
+        case .title: (face, size) = ("Bold", 28)
+        case .title2: (face, size) = ("Bold", 22)
+        case .title3: (face, size) = ("SemiBold", 20)
+        case .headline: (face, size) = ("SemiBold", 17)
+        case .subheadline: (face, size) = ("Medium", 15)
+        case .footnote: (face, size) = ("Regular", 13)
+        case .caption: (face, size) = ("Medium", 12)
+        default: (face, size) = ("Regular", 17)
+        }
+        return .custom("Montserrat-" + face, size: size, relativeTo: style)
+    }
+}

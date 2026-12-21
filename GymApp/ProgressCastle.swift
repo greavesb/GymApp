@@ -47,14 +47,13 @@ struct StrengthBenchmarks {
 struct ProgressViewScreen: View {
     @Environment(GymStore.self) private var store
     let owner: Lifter
-    @State private var selected: UUID?
     var body: some View {
-        let lifter = store.data.lifters.first { $0.id == selected } ?? owner
+        let lifter = store.data.lifters.first { $0.id == store.activeLifter } ?? owner
         let history = store.completed.filter { $0.lifter == lifter.id }.sorted { $0.started > $1.started }
         let exercises = Dictionary(grouping: history.flatMap(\.slots).filter { !$0.sets.isEmpty }, by: { $0.exercise.id })
         List {
             Section {
-                Picker("Lifter", selection: Binding(get:{selected ?? owner.id},set:{selected = $0})) {
+                Picker("Lifter", selection: Binding(get:{lifter.id},set:{store.activeLifter = $0})) {
                     ForEach(store.data.lifters) { Text($0.name).tag($0.id) }
                 }
             }
@@ -68,13 +67,13 @@ struct ProgressViewScreen: View {
                             List {
                                 if let grade = StrengthBenchmarks.rate(exercise, for:lifter, sets:sets) {
                                     Section("GymApp tier") {
-                                        Text(grade.tier).font(.headline)
+                                        Text(grade.tier).font(.app(.headline))
                                         if let next = grade.next, let gap = grade.gap {
                                             Text("Next: \(next) · \(gap.formatted(.number.precision(.fractionLength(0...1)))) lb estimated maximum")
                                         }
                                         LabeledContent("Estimated maximum", value:"\(grade.estimate.formatted(.number.precision(.fractionLength(0)))) lb")
                                         Text("Compared with \(grade.count.formatted()) self-reported gym records in the reference group.")
-                                            .font(.caption)
+                                            .font(.app(.caption))
                                         Link("Powered by FitnessVolt · CC BY 4.0", destination:URL(string:"https://fitnessvolt.com/strength-standards/strength-data/")!)
                                     }
                                 } else { Text("A rating requires a supported exercise, profile and comparable set.").foregroundStyle(.secondary) }
@@ -85,7 +84,7 @@ struct ProgressViewScreen: View {
                         } label: {
                             VStack(alignment:.leading) {
                                 Text(exercise.name)
-                                if let best { Text("Best: \(best.pounds.formatted()) lb × \(best.reps)").font(.caption).foregroundStyle(.secondary) }
+                                if let best { Text("Best: \(best.pounds.formatted()) lb × \(best.reps)").font(.app(.caption)).foregroundStyle(.secondary) }
                             }
                         }
                     }
@@ -141,7 +140,7 @@ struct CastleView: View {
                 ForEach(milestones, id:\.0.id) { lifter, count in
                     Label("\(lifter.name) · First 3 workouts", systemImage: count >= 3 ? "flag.fill" : "flag")
                         .foregroundStyle(count >= 3 ? Color.purple : Color.secondary)
-                    if count < 3 { Text("\(3 - count) workouts to earn this banner").font(.caption).foregroundStyle(.secondary) }
+                    if count < 3 { Text("\(3 - count) workouts to earn this banner").font(.app(.caption)).foregroundStyle(.secondary) }
                 }
                 ForEach(store.data.lifters) { lifter in
                     let slots = store.completed.filter { $0.lifter == lifter.id }.flatMap(\.slots)
@@ -152,7 +151,7 @@ struct CastleView: View {
                                 Label("\(lifter.name) · \(exercise.name) · \(next)", systemImage:"flag")
                                     .foregroundStyle(.secondary)
                                 Text("\(gap.formatted(.number.precision(.fractionLength(0...1)))) lb to go")
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(.app(.caption)).foregroundStyle(.secondary)
                             }
                         }
                     }

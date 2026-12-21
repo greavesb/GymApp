@@ -3,11 +3,12 @@ import SwiftUI
 @main
 struct GymApp: App {
     @State private var store = GymStore()
+    init() { Theme.configureBars() }
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(store)
-                .tint(Color(red: 0.40, green: 0.28, blue: 0.57))
+                .font(.app())
         }
     }
 }
@@ -18,6 +19,7 @@ struct RootView: View {
         @Bindable var store = store
         Group {
             if let owner = store.owner {
+                let active = store.data.lifters.first { $0.id == store.activeLifter } ?? owner
                 TabView {
                     NavigationStack { TodayView(owner: owner) }
                         .tabItem { Label("Today", systemImage: "calendar") }
@@ -25,7 +27,7 @@ struct RootView: View {
                         .tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }
                     NavigationStack { CastleView() }
                         .tabItem { Label("Castle", systemImage: "shield.lefthalf.filled") }
-                }
+                }.tint(active.accent)
             } else {
                 NavigationStack { SetupView() }
             }
@@ -62,9 +64,8 @@ struct SetupView: View {
 struct TodayView: View {
     @Environment(GymStore.self) private var store
     let owner: Lifter
-    @State private var lifter: UUID? = nil
     @State private var route: UUID? = nil
-    private var selected: UUID { store.data.lifters.first { $0.id == lifter }?.id ?? owner.id }
+    private var selected: UUID { store.activeLifter ?? owner.id }
     var body: some View {
         List {
             Section("This week") {
@@ -75,24 +76,24 @@ struct TodayView: View {
             if let active = store.active(selected) {
                 Section { Button("Resume \(active.day.rawValue.lowercased())") { route = active.id } }
             }
-            Section("Workout plan") {
+            Section("Workout plan · \(store.data.lifters.first { $0.id == selected }?.name ?? owner.name)") {
                 ForEach(TrainingDay.allCases) { day in
                     NavigationLink {
                         PlanView(day: day, lifter: selected)
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(day.rawValue).font(.headline)
+                            Text(day.rawValue).font(.app(.headline))
                             Text("\(Programming.plan(day).count) exercises · About 40 min")
-                                .font(.subheadline).foregroundStyle(.secondary)
+                                .font(.app(.subheadline)).foregroundStyle(.secondary)
                         }.padding(.vertical, 4)
                     }
                 }
             }
             Section {
                 Button {
-                    lifter = lifter == nil ? store.data.lifters.first { $0.id != owner.id }?.id : nil
+                    store.activeLifter = selected == owner.id ? store.data.lifters.first { $0.id != owner.id }?.id : owner.id
                 } label: {
-                    Label(lifter == nil ? "Log for partner" : "Return to my workouts", systemImage: "person.2")
+                    Label(selected == owner.id ? "Log for partner" : "Return to my workouts", systemImage: "person.2")
                 }
             } footer: {
                 if let person = store.data.lifters.first(where: { $0.id == selected }) {
@@ -120,7 +121,7 @@ struct PlanView: View {
                 ForEach(Programming.plan(day)) { exercise in
                     let target = Programming.target(for:exercise, history:store.completed, lifter:lifter, holdIncrease: hold)
                     VStack(alignment:.leading, spacing: 4) {
-                        Text(exercise.name).font(.headline)
+                        Text(exercise.name).font(.app(.headline))
                         Text("\(exercise.sets) sets · \(target.reps) reps" + (target.pounds.map { " · \($0.formatted()) lb" } ?? ""))
                             .foregroundStyle(.secondary)
                     }
@@ -129,7 +130,7 @@ struct PlanView: View {
             if store.data.recoverySuggestions && lifter == store.data.owner {
                 Section {
                     Button("Review sleep and nutrition") { reviewRecovery() }.disabled(checkingRecovery)
-                    ForEach(recoveryNotes, id: \.self) { Text($0).font(.footnote).foregroundStyle(.secondary) }
+                    ForEach(recoveryNotes, id: \.self) { Text($0).font(.app(.footnote)).foregroundStyle(.secondary) }
                     Toggle("Hold load increases this session", isOn: $hold)
                 }
             }
@@ -207,9 +208,9 @@ struct WorkoutView: View {
         return List {
             Section {
                 VStack(alignment:.leading, spacing:8) {
-                    Text(slot.exercise.name).font(.title2.bold())
+                    Text(slot.exercise.name).font(.app(.title2))
                     Text("Logging for \(person) · \(slot.exercise.load.rawValue)").foregroundStyle(.secondary)
-                    Text(workout.started, style: .timer).monospacedDigit().font(.caption)
+                    Text(workout.started, style: .timer).monospacedDigit().font(.app(.caption))
                 }
                 if slot.sets.isEmpty { Button("Swap exercise") { swap = true } }
             }
@@ -218,7 +219,7 @@ struct WorkoutView: View {
                     LabeledContent("Set \(index + 1)", value: "\(record.pounds.formatted()) lb × \(record.reps)")
                 }
                 if !complete {
-                    Text(target.reason).foregroundStyle(.secondary).font(.footnote)
+                    Text(target.reason).foregroundStyle(.secondary).font(.app(.footnote))
                     TextField("Weight in pounds", text: $pounds).keyboardType(.decimalPad)
                     TextField("Reps", text: $reps).keyboardType(.numberPad)
                     Picker("Effort", selection: $effort) {

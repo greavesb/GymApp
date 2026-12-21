@@ -51,6 +51,7 @@ struct Workout: Codable, Identifiable {
 struct Lifter: Codable, Identifiable {
     var id = UUID()
     var name: String
+    var theme: String? = nil
     var bodyweight: Double? = nil
     var comparison: Comparison? = nil
     enum Comparison: String, Codable, CaseIterable { case female, male }
